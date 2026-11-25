@@ -184,7 +184,7 @@ function refreshAudioStatus() {
     roles.some((r) => tracks[r]?.blocked) || graph?.ctx.state === "suspended";
   const parts = [];
   if (errors.length)
-    parts.push(`Audio file unavailable: ${errors.join(", ")}.`);
+  console.warn(`Audio file unavailable: ${errors.join(", ")}.`);
   if (blocked) parts.push("Sound is paused. Tap resume sound.");
   setStatus(parts.join(" "), Boolean(blocked));
 }

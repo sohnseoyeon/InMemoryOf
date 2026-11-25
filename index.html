@@ -42,7 +42,7 @@
               aria-controls="volumePanel"
             >
               <span class="sf-symbol" aria-hidden="true">􀊧</span>
-              <span class="sf-symbol volume-size" aria-hidden="true">􀊧</span
+              <span class="sf-symbol volume-size" aria-hidden="true">􀊧</span>
             </button>
             <div id="volumePanel" class="volume-panel" hidden>
               <output id="volumeValue" for="master">75%</output>
@@ -82,10 +82,15 @@
           <p class="headphones">best experienced with headphones</p>
         </div>
         <div id="seatedControls" class="seated-controls" hidden>
-          <!-- <div class="mix-labels">
-            <label for="mix">memory <small>left / plaque</small></label
-            ><span>present <small>right / conversation</small></span>
-          </div> -->
+          <div class="mix-labels">
+            <label for="mix">Label</label>
+
+            <button id="standButton" type="button" class="stand-button">
+              leave this seat
+            </button>
+
+            <span>Conversation</span>
+          </div>
           <input
             id="mix"
             type="range"
@@ -98,12 +103,10 @@
           <div class="mix-caption">
             <span id="plaquePercent" class="mix-caption-plaque">50%</span>
             <!-- <span>listen between memory and the present</span -->
-            <span id="conversationPercent" class="mix-caption-conversation">50%</span>
+            <span id="conversationPercent" class="mix-caption-conversation"
+              >50%</span
+            >
           </div>
-          <button id="standButton" type="button" class="stand-button">
-            <span class="sf-symbol" aria-hidden="true">􁐷</span>
-            leave this seat
-          </button>
         </div>
         <p id="audioStatus" class="status" role="status" hidden></p>
         <button id="retryAudio" type="button" class="retry" hidden>
