@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#171b18" />
+    <title>take a seat — memorial benches</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="https://use.typekit.net/ixy3adn.css" />
+    <script defer src="benches.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <main id="experience" data-state="arrival">
+      <div class="scene" aria-hidden="true">
+        <div id="seatedImages" class="seated-images">
+          <img id="viewImage" alt="" /><img id="plaqueImage" alt="" />
+        </div>
+        <img id="benchImage" class="bench-image" alt="" />
+      </div>
+      <div class="shade" aria-hidden="true"></div>
+      <header class="topbar">
+        <button
+          id="randomButton"
+          class="text-button"
+          type="button"
+          aria-label="Visit another random bench"
+        >
+          <span class="sf-symbol" aria-hidden="true">􀊝</span>
+        </button>
+        <div class="tools">
+          <div class="volume-wrap">
+            <button
+              id="volumeButton"
+              class="icon-button"
+              type="button"
+              aria-label="Master volume"
+              aria-expanded="false"
+              aria-controls="volumePanel"
+            >
+              <span class="sf-symbol" aria-hidden="true">􀊧</span>
+              <span class="sf-symbol volume-size" aria-hidden="true">􀊧</span
+            </button>
+            <div id="volumePanel" class="volume-panel" hidden>
+              <output id="volumeValue" for="master">75%</output>
+              <div class="master-slider">
+                <input
+                  id="master"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="75"
+                  aria-label="Master volume"
+                />
+              </div>
+              <button id="muteButton" type="button">mute</button>
+            </div>
+          </div>
+          <button
+            id="infoButton"
+            class="icon-button"
+            type="button"
+            aria-label="Bench information"
+            aria-haspopup="dialog"
+          >
+            <span class="sf-symbol" aria-hidden="true">􃝪</span>
+          </button>
+        </div>
+      </header>
+      <div class="center-note" id="missingImage" hidden>
+        Photograph not available<br /><small
+          >Add the local image file to continue.</small
+        >
+      </div>
+      <footer class="bottom">
+        <div id="arrivalControls" class="arrival-controls">
+          <p class="eyebrow" id="arrivalNumber">MEMORIAL BENCH</p>
+          <button id="seatButton" type="button">Take a Seat</button>
+          <p class="headphones">best experienced with headphones</p>
+        </div>
+        <div id="seatedControls" class="seated-controls" hidden>
+          <!-- <div class="mix-labels">
+            <label for="mix">memory <small>left / plaque</small></label
+            ><span>present <small>right / conversation</small></span>
+          </div> -->
+          <input
+            id="mix"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="50"
+            aria-label="Balance between plaque narration on the left and conversation on the right"
+          />
+          <div class="mix-caption">
+            <span id="plaquePercent" class="mix-caption-plaque">50%</span>
+            <!-- <span>listen between memory and the present</span -->
+            <span id="conversationPercent" class="mix-caption-conversation">50%</span>
+          </div>
+          <button id="standButton" type="button" class="stand-button">
+            <span class="sf-symbol" aria-hidden="true">􁐷</span>
+            leave this seat
+          </button>
+        </div>
+        <p id="audioStatus" class="status" role="status" hidden></p>
+        <button id="retryAudio" type="button" class="retry" hidden>
+          resume sound
+        </button>
+      </footer>
+    </main>
+    <dialog id="infoDialog" aria-labelledby="infoTitle">
+      <div class="info-top">
+        <span class="eyebrow">THE PLACE / THE MEMORY</span
+        ><button
+          id="closeInfo"
+          type="button"
+          class="icon-button"
+          aria-label="Close information"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <h1 id="infoTitle">Memorial bench</h1>
+      <p id="infoStatus" class="info-status" role="status"></p>
+      <dl>
+        <dt>Address</dt>
+        <dd id="address"></dd>
+        <dt>Latitude / Longitude</dt>
+        <dd id="coordinates"></dd>
+        <dt>Inscription</dt>
+        <dd id="inscription" class="inscription"></dd>
+        <dt>Bench source</dt>
+        <dd>
+          <a id="benchSource" target="_blank" rel="noopener noreferrer"
+            >OpenBenches ↗</a
+          >
+        </dd>
+        <dt>Sound sources</dt>
+        <dd id="soundSources"></dd>
+        <dt>Image credits</dt>
+        <dd id="imageCredits"></dd>
+      </dl>
+    </dialog>
+  </body>
+</html>
