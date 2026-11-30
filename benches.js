@@ -39,7 +39,7 @@ const BENCHES = BENCH_IDS.map((id) => {
     audio: {
       plaque: `assets/audio/plaque/${id}.mp3`,
       conversation: `assets/audio/conversation/${id}.mp3`,
-      ambience: `assets/audio/ambience/${id}.${id === 26980 ? "mp3" : "wav"}`,
+      ambience: `assets/audio/ambience/${id}.mp3`,
       ...custom.audio,
     },
     soundSources: {
