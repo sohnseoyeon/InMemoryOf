@@ -29,6 +29,8 @@ const ui = Object.fromEntries(
     "audioStatus",
     "retryAudio",
     "infoButton",
+    "benchInfoButton",
+    "benchInfoPanel", 
     "infoDialog",
     "closeInfo",
     "infoTitle",
@@ -497,12 +499,32 @@ ui.muteButton.addEventListener("click", () => {
 ui.retryAudio.addEventListener("click", () => {
   startAudio();
 });
-// 벤치 정보 패널
-ui.infoButton.addEventListener("click", () => {
+
+// 벤치 정보 패널 열기 / 닫기
+function toggleBenchInfo(open = ui.benchInfoPanel.hidden) {
   toggleVolume(false);
-  ui.infoDialog.showModal();
-  void showInfo();
+
+  ui.benchInfoPanel.hidden = !open;
+  ui.benchInfoButton.setAttribute("aria-expanded", String(open));
+
+  // 아이콘은 유지하고 버튼 텍스트만 변경
+  const label = ui.benchInfoButton.querySelector("[data-en][data-ko]");
+
+  if (label) {
+    label.dataset.en = open ? "Hide Bench Info" : "Show Bench Info";
+    label.dataset.ko = open ? "벤치 정보 닫기" : "벤치 정보 보기";
+  }
+
+  updateLanguage();
+
+  if (open) void showInfo();
+}
+
+// 벤치 정보 버튼 클릭 이벤트
+ui.benchInfoButton.addEventListener("click", () => {
+  toggleBenchInfo();
 });
+
 ui.closeInfo.addEventListener("click", () => ui.infoDialog.close());
 ui.infoDialog.addEventListener("click", (e) => {
   if (e.target === ui.infoDialog) {

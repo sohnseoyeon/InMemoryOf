@@ -17,17 +17,23 @@
   --button-radius: 10px;
 
   /* 상단 버튼 여백 */
-  --top-edge: 20px;
   --tool-gap: 8px;
   /* 앉은 상태의 푸터: 1440px 화면에서 26 / 50 / 22 / 43px */
   --footer-top: clamp(16px, 1.8056vw, 26px);
-  --footer-right: clamp(16px, 3.4722vw, 50px);
   --footer-bottom: clamp(14px, 1.5278vw, 22px);
-  --footer-left: clamp(16px, 2.9861vw, 43px);
   --footer-gap: clamp(10px, 1.1806vw, 17px);
   --mix-row-height: 35px;
   --mix-track-height: 5px;
   --mix-thumb-size: 19px;
+
+  /* 전체 인터페이스 공통 여백 */
+--side-edge: clamp(16px, 2.9861vw, 43px);
+--header-top: clamp(16px, 2.7778vw, 40px);
+
+/* 헤더 및 푸터 좌우 여백 통일 */
+--top-edge: var(--side-edge);
+--footer-right: var(--side-edge);
+--footer-left: var(--side-edge);
 
   font-family: var(--font-ui);
   background: #171b18;
@@ -158,7 +164,7 @@ a {
 .text-button,
 .icon-button,
 #seatButton,
-.stand-button {
+.stand-button, .bench-info-button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -191,8 +197,7 @@ a {
   background: #e8e8e8;
   color: #000;
 }
-#seatButton:hover,
-.stand-button:hover {
+#seatButton:hover {
   background: #f2f2f2;
   color: #000;
 }
@@ -453,30 +458,106 @@ html[lang="ko"] #seatButton{
   grid-template-columns: minmax(0, 1fr);
   row-gap: var(--footer-gap); /* 제목 행과 조절바 사이 간격 */
 }
+/* 명패 / 일상 대화 제목 */
 .mix-labels {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+
   gap: 8px;
-  font: 500 clamp(12px, 1.3889vw, 20px)/1 var(--font-ui);
+
+  font-family: var(--font-ui);
+  font-size: clamp(12px, 1.3889vw, 20px);
+  font-weight: 600;
+  line-height: 1;
 }
+/* '한'이 표시될 때만 굵기 변경 */
+html[lang="ko"] .mix-labels {
+  font-weight: 800;
+}
+
 .mix-labels label {
   text-align: left;
 }
 .mix-labels span {
   text-align: right;
 }
+/* 벤치 정보 버튼 — 흰색 */
+.bench-info-button {
+  gap: 6px;
+  background: #fff;
+  color: #000;
+}
+
+.bench-info-button .sf-symbol {
+  font-size: 14px;
+}
+
+.bench-info-button:hover {
+  background: #e8e8e8;
+  color: #000;
+}
+
+/* 자리에서 일어나기 버튼 — 검은색 */
 .stand-button {
-  min-height: var(--mix-row-height);
-  padding: 8px 10px;
   margin: 0;
-  font: 500 clamp(11px, 1vw, 14px)/15px var(--font-ui);
-  letter-spacing: 0;
-  white-space: nowrap;
+  background: #000;
+  color: #fff;
+}
+
+.stand-button:hover {
+  background: #333;
+  color: #fff;
 }
 /* 퍼센트는 화면에서 숨기되 app.js의 값 갱신은 유지 */
 .mix-caption {
   display: none;
+}
+
+/* 벤치 관련 버튼 — 이미지 영역 하단 */
+
+.bench-actions {
+  display: none;
+}
+
+/* 앉은 상태에서만 표시 */
+#experience[data-state="seated"] .bench-actions {
+  grid-area: 1 / 1;
+  align-self: end;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  width: 100%;
+  min-width: 0;
+  gap: 10px;
+  z-index: 2;
+
+  padding:
+    0
+    calc(var(--footer-right) + env(safe-area-inset-right))
+    20px
+    calc(var(--footer-left) + env(safe-area-inset-left));
+
+  pointer-events: none;
+
+  position: relative;
+}
+
+/* 버튼 자체는 클릭 가능하도록 */
+.bench-actions button {
+  pointer-events: auto;
+
+  padding: 8px 10px;
+  min-height: 35px;
+
+  font-family: var(--font-ui);
+  font-size: clamp(11px, 1vw, 14px);
+  font-weight: var(--weight-body, 500);
+  line-height: 1;
+
+  white-space: nowrap;
 }
 
 /* 09. 가로 믹스 슬라이더 — 왼쪽 명패 / 오른쪽 대화 ------------------------- */
@@ -626,6 +707,81 @@ html[lang="ko"] #seatButton{
   display: block;
 }
 
+/* =========================
+   벤치 정보 패널
+========================= */
+
+.bench-info-panel {
+  position: absolute;
+  
+  left: calc(var(--footer-left) * -1);
+  right: calc(var(--footer-right) * -1);
+  bottom: calc(100% + 10px); /* 버튼보다 10px 위 */
+
+  padding: clamp(24px, 3vw, 48px);
+  border: 2px solid #000;
+  border-radius: 14px;
+  background: #efefef;
+  color: #000;
+
+  z-index: 3;
+  pointer-events: auto;
+
+  max-height: min(68vh, 620px);
+  overflow: auto;
+
+  box-sizing: border-box;
+}
+
+.bench-info-title {
+  margin: 0 0 24px;
+  font-family: var(--font-ui);
+  font-size: clamp(18px, 2vw, 28px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.bench-info-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.8fr);
+  gap: clamp(32px, 5vw, 80px);
+}
+
+.bench-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.bench-info-item h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-ui);
+  font-size: clamp(14px, 1.2vw, 18px);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.bench-info-item p,
+.bench-info-item a {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: clamp(16px, 1.3vw, 18px);
+  font-weight: 700;
+  line-height: 1.5;
+  color: #000;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.bench-info-item a:hover {
+  text-decoration: underline;
+}
+
+.bench-info-panel .inscription {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
 /* 12. 반응형 및 접근성 — 화면 크기별 변경만 이곳에서 관리 -------------------- */
 @media (max-width: 480px) {
   :root {
@@ -662,5 +818,36 @@ html[lang="ko"] #seatButton{
   .seated-images,
   .bench-image {
     transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .bench-info-panel {
+    padding: 24px;
+    max-height: min(62vh, 560px);
+  }
+
+  .bench-info-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .bench-info-col {
+    gap: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .bench-info-panel {
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 10px);
+    padding: 20px;
+    border-radius: 12px;
+    max-height: min(58vh, 520px);
+  }
+
+  .bench-info-title {
+    margin-bottom: 18px;
   }
 }

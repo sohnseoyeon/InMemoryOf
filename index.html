@@ -97,22 +97,100 @@
         Photograph not available<br />
         <small>Add the local image file to continue.</small>
       </div>
+
+      <!-- 05-1. 앉은 상태에서의 벤치 관련 버튼 -->
+      <div class="bench-actions">
+        <!-- 벤치 정보 패널 -->
+        <section
+          id="benchInfoPanel"
+          class="bench-info-panel"
+          hidden
+          aria-labelledby="benchInfoTitle"
+        >
+          <h2 id="benchInfoTitle" class="bench-info-title">
+            Bench Information
+          </h2>
+
+          <div class="bench-info-grid">
+            <div class="bench-info-col">
+              <div class="bench-info-item">
+                <h3>Address</h3>
+                <p id="address"></p>
+              </div>
+
+              <div class="bench-info-item">
+                <h3>Latitude, Longitude</h3>
+                <p id="coordinates"></p>
+              </div>
+
+              <div class="bench-info-item">
+                <h3>Inscription</h3>
+                <p id="inscription" class="inscription"></p>
+              </div>
+            </div>
+
+            <div class="bench-info-col">
+              <div class="bench-info-item">
+                <h3>Bench Source</h3>
+                <p>
+                  <a
+                    id="benchSource"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  ></a>
+                </p>
+              </div>
+
+              <div class="bench-info-item">
+                <h3>Background Sound Source</h3>
+                <p id="ambienceSource"></p>
+              </div>
+
+              <div class="bench-info-item">
+                <h3>Conversation Sound Source</h3>
+                <p id="conversationSource"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 좌우 버튼 -->
+        <button
+          id="benchInfoButton"
+          class="bench-info-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="benchInfoPanel"
+        >
+          Show Bench Info
+        </button>
+
+        <button id="standButton" class="stand-button" type="button">
+          Leave this Seat
+        </button>
+      </div>
+
       <!-- 06. 하단 푸터 -->
       <footer class="bottom">
         <!-- 앉기 전 — Take a Seat -->
         <div id="arrivalControls" class="arrival-controls">
           <p class="eyebrow" id="arrivalNumber">MEMORIAL BENCH</p>
-          <button id="seatButton" type="button" data-en="Take a Seat" data-ko="자리에 앉기">Take a Seat</button>
+          <button
+            id="seatButton"
+            type="button"
+            data-en="Take a Seat"
+            data-ko="자리에 앉기"
+          >
+            Take a Seat
+          </button>
           <p class="headphones">best experienced with headphones</p>
         </div>
         <!-- 앉은 후 — 소리와 사진 믹스 컨트롤 -->
         <div id="seatedControls" class="seated-controls" hidden>
-          <div class="mix-labels" data-en="Epitaph" data-ko="추모명패">
-            <label for="mix">Epitaph</label>
-
-            <button id="standButton" type="button" class="stand-button" data-en="Leave this Seat" data-ko="자리에서 일어나기">
-              Leave this Seat
-            </button>
+          <div class="mix-labels">
+            <label for="mix" data-en="Epitaph" data-ko="추모명패"
+              >Epitaph</label
+            >
 
             <span data-en="Conversation" data-ko="일상 대화">Conversation</span>
           </div>
@@ -161,7 +239,9 @@
       <dl>
         <dt data-en="Address" data-ko="주소">Address</dt>
         <dd id="address"></dd>
-        <dt data-en="Latitude, Longitude" data-ko="위도, 경도">Latitude, Longitude</dt>
+        <dt data-en="Latitude, Longitude" data-ko="위도, 경도">
+          Latitude, Longitude
+        </dt>
         <dd id="coordinates"></dd>
         <dt data-en="Inscription" data-ko="추모명패 문구">Inscription</dt>
         <dd id="inscription" class="inscription"></dd>
