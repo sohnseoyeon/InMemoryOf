@@ -1,28 +1,38 @@
+/* ==========================================================================
+   01. 공통 디자인 변수 — 자주 바꾸는 수치를 여기서 관리
+   ========================================================================== */
 :root {
   color-scheme: dark;
   --ink: #f7f5ed;
   --muted: #d4d5ca;
-  --edge: clamp(18px, 4vw, 58px);
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
+  --black: #000;
+  --white: #fff;
+  --font-ui: neue-haas-unica, sans-serif;
+  --button-border: 2px solid var(--black);
+  --button-radius: 10px;
+
+  /* 상단 버튼 여백 */
+  --top-edge: 20px;
+  --tool-gap: 8px;
+  /* 앉은 상태의 푸터: 1440px 화면에서 26 / 50 / 22 / 43px */
+  --footer-top: clamp(16px, 1.8056vw, 26px);
+  --footer-right: clamp(16px, 3.4722vw, 50px);
+  --footer-bottom: clamp(14px, 1.5278vw, 22px);
+  --footer-left: clamp(16px, 2.9861vw, 43px);
+  --footer-gap: clamp(10px, 1.1806vw, 17px);
+  --mix-row-height: 35px;
+  --mix-track-height: 5px;
+  --mix-thumb-size: 19px;
+
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: #171b18;
   color: var(--ink);
 }
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-}
-button,
-input,
-a {
-  -webkit-tap-highlight-color: transparent;
-}
+
+/* 02. 기본 초기화 및 접근성 ------------------------------------------------ */
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, a { -webkit-tap-highlight-color: transparent; }
 button {
   color: inherit;
   font: inherit;
@@ -30,18 +40,15 @@ button {
   border: 0;
   cursor: pointer;
 }
-button:focus-visible,
-input:focus-visible,
-a:focus-visible {
+button:hover { color: #fff; }
+button:focus-visible, input:focus-visible, a:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 5px;
 }
-button:hover {
-  color: #fff;
-}
-[hidden] {
-  display: none !important;
-}
+[hidden] { display: none !important; }
+a { color: inherit; text-underline-offset: 4px; }
+
+/* 03. 화면 구조와 사진 — arrival: 전체 / seated: 이미지 + 푸터 --------------- */
 #experience {
   position: relative;
   isolation: isolate;
@@ -51,91 +58,76 @@ button:hover {
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 35%, #414a3f, #171b18 80%);
 }
-.scene,
-.seated-images,
-.scene img,
-.shade {
+#experience[data-state="seated"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.scene, .seated-images, .scene img, .shade {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-.scene {
-  z-index: -3;
-}
+.scene { z-index: -3; overflow: hidden; }
 .scene img {
-  object-fit: cover;
-  object-position: center;
   display: block;
+  object-fit: cover; /* 사진 비율 유지 + 영역 채우기. contain으로 바꾸면 전체 사진 표시 */
+  object-position: center;
 }
-.scene img:not([src]) {
-  visibility: hidden;
-}
-.seated-images {
-  opacity: 0;
-  transition: opacity 0.7s ease;
-}
-.bench-image {
-  opacity: 1;
-  transition: opacity 0.7s ease;
-}
+.scene img:not([src]) { visibility: hidden; }
+.seated-images, .bench-image { transition: opacity 0.7s ease; }
+.seated-images { opacity: 0; }
+.bench-image { opacity: 1; }
 .shade {
   z-index: -1;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.52),
-    transparent 23%,
-    transparent 55%,
-    rgba(0, 0, 0, 0.64) 100%
-  );
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.52), transparent 23%, transparent 55%, rgba(0, 0, 0, 0.64) 100%);
 }
-#experience[data-state="seated"] .seated-images {
-  opacity: 1;
+/* 앉은 상태에서는 이미지와 그라데이션 모두 첫 번째 Grid 행에 배치 */
+#experience[data-state="seated"] .scene,
+#experience[data-state="seated"] .shade {
+  grid-area: 1 / 1;
+  position: relative;
+  inset: auto;
+  min-height: 0;
 }
-#experience[data-state="seated"] .bench-image {
-  opacity: 0;
-}
-.topbar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding: calc(20px + env(safe-area-inset-top))
-    calc(20px + env(safe-area-inset-right)) 0
-    calc(20px + env(safe-area-inset-left));
-  gap: 12px;
-}
-.tools {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-}
-.text-button,
-.icon-button {
-  display: flex;
-  gap: 10px;
-  align-items: center;
+#experience[data-state="seated"] .seated-images { opacity: 1; }
+#experience[data-state="seated"] .bench-image { opacity: 0; }
+
+/* 04. 공통 버튼 디자인 ---------------------------------------------------- */
+.text-button, .icon-button, #seatButton, .stand-button {
+  display: inline-flex;
   justify-content: center;
-  min-height: 38px;
-  text-shadow: 0 1px 10px #000;
+  align-items: center;
+  border: var(--button-border);
+  border-radius: var(--button-radius);
+  background: var(--white);
+  color: var(--black);
+  text-align: center;
+  text-decoration: none;
+  text-shadow: none;
+  box-shadow: none;
+  min-width: 0;
+  min-height: 0;
 }
-.text-button {
-  padding: 0 3px;
-  font-size: 13px;
-  letter-spacing: 0.04em;
+.text-button, .icon-button { padding: 8px 10px; gap: 10px; }
+.text-button { font-size: 13px; letter-spacing: 0.04em; }
+.icon-button { width: 52px; }
+.text-button:hover, .icon-button:hover { background: #e8e8e8; color: #000; }
+#seatButton:hover, .stand-button:hover { background: #f2f2f2; color: #000; }
+.sf-symbol {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "SF Pro Text", "SF Pro", system-ui;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #000;
 }
-.icon-button {
-  width: 52px;
-  border: 1px solid #ffffff4a;
-  border-radius: 50%;
-  background: #161a1738;
-  backdrop-filter: blur(8px);
-}
-svg {
+.icon-button svg {
   width: 21px;
   height: 21px;
   fill: none;
@@ -144,9 +136,34 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.volume-wrap {
-  position: relative;
+
+/* 05. 상단 메뉴 — 랜덤 벤치 / 볼륨 / 벤치 정보 ----------------------------- */
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: calc(var(--top-edge) + env(safe-area-inset-top))
+    calc(var(--top-edge) + env(safe-area-inset-right)) 0
+    calc(var(--top-edge) + env(safe-area-inset-left));
+  gap: 12px;
 }
+.tools {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tool-gap);
+  margin-left: auto;
+}
+
+/* 06. 마스터 볼륨 — 버튼, 팝업, 세로 슬라이더 ------------------------------- */
+.volume-wrap { position: relative; }
+#volumeButton { display: inline-grid; place-items: center; gap: 0; }
+#volumeButton .sf-symbol { grid-area: 1 / 1; }
+#volumeButton .volume-size { visibility: hidden; }
 .volume-panel {
   position: absolute;
   top: 54px;
@@ -159,77 +176,57 @@ svg {
   align-items: center;
   flex-direction: column;
   gap: 4px;
-  background: #ffffff;
-  border: 2px solid #000000;
-  border-radius: 10px;
-  backdrop-filter: blur(12px);
+  background: var(--white);
+  border: var(--button-border);
+  border-radius: var(--button-radius);
   z-index: 3;
 }
-.volume-panel output,
-.volume-panel button {
-  font-size: 11px;
+#volumeValue {
+  color: #000;
+  font: 400 12px/1 var(--font-ui);
+  text-shadow: none;
 }
-/* 슬라이더 전체 영역 */
-
+#muteButton { display: none; } /* JS 참조 유지 */
 .master-slider {
-  --volume: 75%;
+  --volume: 75%; /* app.js에서 실시간 갱신 */
   --thumb-size: 20px;
   --track-width: 12px;
-
   position: relative;
   width: max(var(--thumb-size), var(--track-width));
   flex: 1;
   min-height: 0;
 }
-
-/* 눈에 보이는 막대 */
-
+/* 보이는 막대: 아래에서 위로 검은색을 채움 */
 .master-slider::before {
   content: "";
   position: absolute;
-
   top: calc(var(--thumb-size) / 2);
   bottom: calc(var(--thumb-size) / 2);
   left: 50%;
   transform: translateX(-50%);
-
   width: var(--track-width);
-  box-sizing: border-box;
-
-  border: 2px solid #000;
-  border-radius: 10px;
-
+  border: var(--button-border);
+  border-radius: var(--button-radius);
   background: linear-gradient(to top, #000 var(--volume), #fff var(--volume));
-
   background-origin: border-box;
   pointer-events: none;
 }
-
-/* 실제 슬라이더 조작 영역 */
-
+/* 투명한 실제 input을 막대 위에 겹쳐 조작 */
 #master {
   appearance: none;
   -webkit-appearance: none;
-
   position: absolute;
   inset: 0;
-
   writing-mode: vertical-lr;
   direction: rtl;
-
   width: 100%;
   height: 100%;
-
   margin: 0;
   padding: 0;
   border: none;
   background: transparent;
-
   cursor: pointer;
 }
-
-/* 실제 트랙 */
-
 #master::-webkit-slider-runnable-track {
   width: var(--thumb-size);
   height: 100%;
@@ -237,29 +234,33 @@ svg {
   background: transparent;
   border: none;
 }
-
-/* 원형 손잡이 */
-
 #master::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
-
   width: var(--thumb-size);
   height: var(--thumb-size);
   box-sizing: border-box;
-
   background: #fff;
-  border: 2px solid #000;
+  border: var(--button-border);
   border-radius: 50%;
-
   margin: 0;
   box-shadow: none;
   cursor: grab;
 }
-
-#master:active::-webkit-slider-thumb {
-  cursor: grabbing;
+#master:active::-webkit-slider-thumb { cursor: grabbing; }
+/* Firefox 전용: 브라우저마다 range 의사 요소 이름이 다름 */
+#master::-moz-range-track { background: transparent; border: none; }
+#master::-moz-range-thumb {
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  box-sizing: border-box;
+  background: #fff;
+  border: var(--button-border);
+  border-radius: 50%;
+  cursor: grab;
 }
+
+/* 07. 앉기 전 — Take a Seat 버튼 -------------------------------------------- */
 .bottom {
   position: absolute;
   bottom: 0;
@@ -271,184 +272,113 @@ svg {
     calc(25px + env(safe-area-inset-left));
   text-shadow: 0 2px 12px #000;
 }
-.eyebrow {
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  color: var(--muted);
-}
 .arrival-controls {
   display: grid;
   justify-items: center;
-  gap: 13px;
+  margin-bottom: 40px;
 }
-.arrival-controls p {
-  margin: 0;
-}
+#arrivalNumber, .headphones { display: none; } /* JS 참조 및 향후 재사용을 위해 HTML 유지 */
 #seatButton {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-
-  padding: 12px 40px 15px 40px;
-  border-radius: 10px;
-  border: 2px solid #000;
-  background: #fff;
-
-  color: #000;
-  text-align: center;
-  text-shadow: none;
-  box-shadow: none;
-
-  font-family: neue-haas-unica, sans-serif;
-  font-size: 30px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 1;
-
+  padding: 12px 40px 15px;
+  font: 600 clamp(22px, 6vw, 30px)/1 var(--font-ui);
   letter-spacing: 0;
+  max-width: 100%;
 }
 
-#seatButton:hover {
-  background: #f2f2f2;
+/* 08. 앉은 후 — 흰색 푸터 / 제목 행 / Leave this seat ------------------------ */
+#experience[data-state="seated"] .bottom {
+  grid-area: 2 / 1;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-height: 0;
+  padding: var(--footer-top)
+    calc(var(--footer-right) + env(safe-area-inset-right))
+    calc(var(--footer-bottom) + env(safe-area-inset-bottom))
+    calc(var(--footer-left) + env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #fff;
   color: #000;
+  color-scheme: light;
+  text-shadow: none;
 }
-
-#seatButton:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 5px;
-}
-.headphones {
-  font-size: 11px;
-  color: var(--muted);
-  letter-spacing: 0.07em;
-}
+#experience[data-state="seated"] .bottom :focus-visible { outline-color: #000; }
 .seated-controls {
   width: 100%;
-  max-width: none;
-  margin: 0;
-
+  min-width: 0;
   display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: auto auto;
-  row-gap: 8px;
-}
-.mix-labels,
-.mix-caption {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--footer-gap); /* 제목 행과 조절바 사이 간격 */
 }
 .mix-labels {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: end;
-  gap: 10px;
-
-  font-family: neue-haas-unica, sans-serif;
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1;
-  margin-bottom: 12px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font: 500 clamp(12px, 1.3889vw, 20px)/1 var(--font-ui);
 }
-
-.mix-labels label {
-  text-align: left;
+.mix-labels label { text-align: left; }
+.mix-labels span { text-align: right; }
+.stand-button {
+  min-height: var(--mix-row-height);
+  padding: 8px 10px;
+  margin: 0;
+  font: 500 clamp(11px, 1vw, 14px)/15px var(--font-ui);
+  letter-spacing: 0;
+  white-space: nowrap;
 }
+/* 퍼센트는 화면에서 숨기되 app.js의 값 갱신은 유지 */
+.mix-caption { display: none; }
 
-.mix-labels span {
-  text-align: right;
-}
+/* 09. 가로 믹스 슬라이더 — 왼쪽 명패 / 오른쪽 대화 ------------------------- */
 #mix {
   appearance: none;
+  -webkit-appearance: none;
   width: 100%;
-  height: auto;
-  margin: 8px 0 0;
+  height: var(--mix-row-height);
+  margin: 0;
+  padding: 0;
   background: transparent;
   cursor: pointer;
-  grid-row: 2;
-  align-self: end;
-  margin: 0;
 }
 #mix::-webkit-slider-runnable-track {
-  height: 2px;
-  background: #ffffffb0;
+  height: var(--mix-track-height);
+  background: #000;
+  border-radius: 999px;
 }
 #mix::-moz-range-track {
-  height: 2px;
-  background: #ffffffb0;
+  height: var(--mix-track-height);
+  background: #000;
+  border-radius: 999px;
 }
 #mix::-webkit-slider-thumb {
   appearance: none;
-  width: 19px;
-  height: 19px;
-  border: 1px solid #fff;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: var(--mix-thumb-size);
+  height: var(--mix-thumb-size);
+  border: var(--button-border);
   border-radius: 50%;
-  background: #f7f5ed;
-  margin-top: -8.5px;
-  box-shadow: 0 1px 10px #0007;
+  background: #fff;
+  /* 막대와 손잡이 중심이 정확히 일치하도록 자동 계산 */
+  margin-top: calc((var(--mix-track-height) - var(--mix-thumb-size)) / 2);
 }
 #mix::-moz-range-thumb {
-  width: 19px;
-  height: 19px;
-  border: 1px solid #fff;
+  box-sizing: border-box;
+  width: var(--mix-thumb-size);
+  height: var(--mix-thumb-size);
+  border: var(--button-border);
   border-radius: 50%;
-  background: #f7f5ed;
-}
-.mix-caption {
-  font-size: 10px;
-  color: var(--muted);
-  letter-spacing: 0.04em;
-}
-.mix-caption span:first-child,
-.mix-caption span:last-child {
-  min-width: 32px;
-  font-variant-numeric: tabular-nums;
-}
-.stand-button {
-  display: inline-flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-
-  padding: 8px 8px;
-
-  border-radius: 4px;
-  border: 2px solid #000;
   background: #fff;
+}
 
-  color: #000;
-  text-align: center;
-  text-decoration: none;
-  text-shadow: none;
-  box-shadow: none;
-
-  font-family: neue-haas-unica, sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1;
-
-  min-height: 0;
-  margin: 0;
-}
-.stand-button:hover {
-  background: #f2f2f2;
-  color: #000;
-}
-.status {
-  font-size: 11px;
-  color: #f1dfb7;
-  margin: 8px 0 0;
-  overflow-wrap: anywhere;
-}
-.retry {
-  font-size: 12px;
-  text-decoration: underline;
-  margin-top: 8px;
-}
+/* 10. 파일 누락 / 오디오 자동재생 안내 -------------------------------------- */
+.status { font-size: 11px; color: #f1dfb7; margin: 8px 0 0; overflow-wrap: anywhere; }
+.retry { font-size: 12px; text-decoration: underline; margin-top: 8px; }
+#experience[data-state="seated"] .status { color: #555; }
+#experience[data-state="seated"] .retry:hover { color: #000; }
 .center-note {
   position: absolute;
   top: 46%;
@@ -460,11 +390,10 @@ svg {
   font-size: 24px;
   color: #e5e5d8;
 }
-.center-note small {
-  font: 12px system-ui;
-  color: #c2c6bb;
-}
-dialog {
+.center-note small { font: 12px system-ui; color: #c2c6bb; }
+
+/* 11. 벤치 정보 패널 — 현재 우측 사이드 패널 디자인 유지 --------------------- */
+#infoDialog {
   margin: 0 0 0 auto;
   position: fixed;
   inset: 0 0 0 auto;
@@ -477,35 +406,17 @@ dialog {
   color: var(--ink);
   border: 0;
   border-left: 1px solid #ffffff24;
-  padding: calc(24px + env(safe-area-inset-top)) clamp(22px, 5vw, 42px)
-    calc(28px + env(safe-area-inset-bottom));
+  padding: calc(24px + env(safe-area-inset-top))
+    clamp(22px, 5vw, 42px) calc(28px + env(safe-area-inset-bottom));
   overflow: auto;
 }
-dialog::backdrop {
-  background: #0007;
-  backdrop-filter: blur(4px);
-}
-.info-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-h1 {
-  font:
-    400 clamp(30px, 5vw, 46px)/1.1 Georgia,
-    serif;
-  margin: 28px 0 12px;
-}
-.info-status {
-  font-size: 12px;
-  color: #d3c7a6;
-  line-height: 1.5;
-}
-dl {
-  margin: 25px 0;
-}
-dt {
+#infoDialog::backdrop { background: #0007; backdrop-filter: blur(4px); }
+.info-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.eyebrow { font-size: 10px; font-weight: 500; letter-spacing: 0.2em; color: var(--muted); }
+#infoTitle { font: 400 clamp(30px, 5vw, 46px)/1.1 Georgia, serif; margin: 28px 0 12px; }
+.info-status { font-size: 12px; color: #d3c7a6; line-height: 1.5; }
+#infoDialog dl { margin: 25px 0; }
+#infoDialog dt {
   font-size: 10px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -513,411 +424,31 @@ dt {
   border-top: 1px solid #ffffff20;
   padding-top: 17px;
 }
-dd {
+#infoDialog dd {
   margin: 8px 0 20px;
   line-height: 1.65;
   font-size: 14px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.inscription {
-  font-family: Georgia, serif;
-  font-size: 21px;
-}
-a {
-  color: inherit;
-  text-underline-offset: 4px;
-}
-#soundSources a {
-  display: block;
-}
+#infoDialog .inscription { font-family: Georgia, serif; font-size: 21px; }
+#soundSources > * { display: block; }
+
+/* 12. 반응형 및 접근성 — 화면 크기별 변경만 이곳에서 관리 -------------------- */
 @media (max-width: 480px) {
-  .topbar {
-    gap: 4px;
-  }
-  .text-button {
-    font-size: 12px;
-    gap: 7px;
-  }
-  .tools {
-    gap: 6px;
-  }
-  .mix-caption span:nth-child(2) {
-    font-size: 9px;
-  }
-  /* .stand-button {
-    margin-top: 10px;
-  } */
+  :root { --tool-gap: 6px; }
+  .topbar { gap: 4px; }
+  .text-button { font-size: 12px; gap: 7px; }
+  .mix-labels { gap: 4px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .seated-images,
-  .bench-image {
-    transition: none;
-  }
+/* 아주 좁은 화면에서 Conversation과 가운데 버튼이 겹치지 않도록 */
+@media (max-width: 340px) {
+  .mix-labels span { overflow-wrap: anywhere; }
 }
 @media (max-height: 430px) {
-  .bottom {
-    padding-bottom: 12px;
-  }
-  .arrival-controls {
-    gap: 6px;
-  }
-  /* .stand-button {
-    margin-top: 2px;
-  } */
-  .mix-labels {
-    font-size: 19px;
-  }
-  .headphones {
-    display: none;
-  }
+  :root { --footer-top: 10px; --footer-bottom: 10px; --footer-gap: 8px; }
+  #experience[data-state="arrival"] .bottom { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 }
-
-/* 버튼 공통 디자인 */
-
-.text-button,
-.icon-button {
-  display: inline-flex;
-  padding: 8px 10px;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-
-  border-radius: 10px;
-  border: 2px solid #000;
-  background: #fff;
-  color: #000;
-
-  /* width: auto;
-  height: auto; */
-  min-width: 0;
-  min-height: 0;
-
-  box-sizing: border-box;
-  box-shadow: none;
-  text-shadow: none;
-  backdrop-filter: none;
-  filter: none;
-
-  cursor: pointer;
-}
-
-/* 마우스 호버 */
-
-.text-button:hover,
-.icon-button:hover {
-  background: #e8e8e8;
-  color: #000;
-  border-color: #000;
-}
-
-/* SF Symbols */
-
-.sf-symbol {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-
-  font-family: "SF Pro Text", "SF Pro", system-ui;
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0;
-  color: #000;
-
-  text-shadow: none;
-  box-shadow: none;
-  filter: none;
-}
-
-#arrivalNumber,
-.headphones {
-  display: none;
-}
-
-#arrivalControls {
-  margin-bottom: 40px;
-}
-#volumeValue {
-  color: #000000;
-  font-family: neue-haas-unica, sans-serif;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1;
-  text-shadow: none;
-}
-
-#muteButton {
-  display: none;
-}
-
-#volumeButton {
-  display: inline-grid;
-  place-items: center;
-  gap: 0;
-}
-
-#volumeButton .sf-symbol {
-  grid-area: 1 / 1;
-}
-
-#volumeButton .volume-size {
-  visibility: hidden;
-}
-
-.tools {
-  margin-left: auto;
-}
-
-.volume-wrap {
-  position: relative;
-}
-.mix-caption-plaque,
-.mix-caption-conversation {
-  color: #000000;
-  font-family: neue-haas-unica, sans-serif;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1;
-  text-shadow: none;
-}
-/* 앉은 상태에서만 화면을 두 영역으로 분리 */
-
-#experience[data-state="seated"] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
-
-  /* --control-height: clamp(180px, 22.6667dvh, 260px); */
-  --control-height: auto;
-}
-
-/* 상단 이미지 영역 */
-
-#experience[data-state="seated"] .scene,
-#experience[data-state="seated"] .shade {
-  grid-area: 1 / 1;
-
-  position: relative;
-  inset: auto;
-
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-}
-
-/* 하단 컨트롤 영역 */
-
-#experience[data-state="seated"] .bottom {
-  grid-area: 2 / 1;
-
-  position: relative;
-  inset: auto;
-
-  width: 100%;
-  min-height: var(--control-height);
-
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-
-  padding: 15px
-    calc(20px + env(safe-area-inset-right))
-    calc(15px + env(safe-area-inset-bottom))
-    calc(20px + env(safe-area-inset-left));
-
-  background: #fff;
-  color: #000;
-  text-shadow: none;
-}
-
-/* 상단 버튼이 다른 영역에 가려지지 않도록 */
-
-.topbar {
-  z-index: 5;
-}
-/* 하단 컨트롤 텍스트 */
-
-#experience[data-state="seated"] .mix-labels,
-#experience[data-state="seated"] .mix-labels small,
-#experience[data-state="seated"] .mix-caption,
-#experience[data-state="seated"] .stand-button,
-#experience[data-state="seated"] .retry {
-  color: #000;
-  text-shadow: none;
-}
-
-#experience[data-state="seated"] .status {
-  color: #555;
-}
-
-/* 믹스 슬라이더 막대 */
-
-#mix::-webkit-slider-runnable-track {
-  height: 5px;
-  background: #000;
-  border-radius: 999px;
-}
-
-#mix::-moz-range-track {
-  height: 5px;
-  background: #000;
-  border-radius: 999px;
-}
-
-/* 믹스 슬라이더 손잡이 */
-
-#mix::-webkit-slider-thumb {
-  background: #fff;
-  border: 2px solid #000;
-  box-shadow: none;
-}
-
-#mix::-moz-range-thumb {
-  background: #fff;
-  border: 2px solid #000;
-}
-
-/* 키보드 포커스 */
-
-#experience[data-state="seated"] .bottom :focus-visible {
-  outline-color: #000;
-}
-
-#experience[data-state="seated"] .scene {
-  overflow: hidden;
-}
-
-#experience[data-state="seated"] .scene img {
-  position: absolute;
-
-  /* width: 100%; */
-  height: 100%;
-
-  top: 50%;
-  left: 50%;
-  right: auto;
-  bottom: auto;
-
-  transform: translate(-50%, -50%);
-  object-fit: cover;
-  object-position: center;
-}
-
-/* Seated footer */
-#experience[data-state="seated"] .bottom {
-  grid-area: 2 / 1;
-  position: relative;
-  inset: auto;
-
-  width: 100%;
-  height: auto;
-  min-height: 0;
-  box-sizing: border-box;
-
-  padding:
-    clamp(16px, 1.8056vw, 26px)
-    calc(clamp(16px, 3.4722vw, 50px) + env(safe-area-inset-right))
-    calc(clamp(14px, 1.5278vw, 22px) + env(safe-area-inset-bottom))
-    calc(clamp(16px, 2.9861vw, 43px) + env(safe-area-inset-left));
-
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-
-  background: #fff;
-  color: #000;
-  text-shadow: none;
-}
-
-/* Footer 내부 레이아웃 */
-#experience[data-state="seated"] .seated-controls {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  flex: none;
-
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  row-gap: clamp(10px, 1.1806vw, 17px);
-}
-
-/* 기존 파형 공간 제거 */
-.seated-controls::before {
-  content: none;
-}
-
-/* Label / leave this seat / Conversation */
-#experience[data-state="seated"] .mix-labels {
-  grid-row: 1;
-
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-
-  margin: 0;
-  padding: 0;
-
-  font-family: neue-haas-unica, sans-serif;
-  font-size: clamp(12px, 1.3889vw, 20px);
-  font-weight: 500;
-  line-height: 1;
-}
-
-.mix-labels label {
-  text-align: left;
-}
-
-.mix-labels span {
-  text-align: right;
-}
-
-/* Leave this seat 버튼 */
-#experience[data-state="seated"] .stand-button {
-  position: static;
-  transform: none;
-
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-
-  box-sizing: border-box;
-  min-height: 35px;
-  padding: 8px 10px;
-  margin: 0;
-
-  border: 2px solid #000;
-  border-radius: 10px;
-  background: #fff;
-
-  color: #000;
-  font-family: neue-haas-unica, sans-serif;
-  font-size: clamp(11px, 1vw, 14px);
-  font-weight: 500;
-  line-height: 15px;
-  letter-spacing: 0;
-  white-space: nowrap;
-  text-decoration: none;
-}
-
-/* 조절바 */
-#experience[data-state="seated"] #mix {
-  grid-row: 2;
-
-  width: 100%;
-  height: 35px;
-  margin: 0;
-  padding: 0;
-}
-
-/* 퍼센트 숨기기 */
-.mix-caption {
-  display: none;
-}
-
-.seated-controls[hidden] {
-  display: none !important;
+@media (prefers-reduced-motion: reduce) {
+  .seated-images, .bench-image { transition: none; }
 }

@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+  <!-- 01. 문서 설정 / 폰트 / JS 로딩 순서 -->
   <head>
     <meta charset="utf-8" />
     <meta
@@ -14,14 +15,18 @@
     <script defer src="app.js"></script>
   </head>
   <body>
+    <!-- 02. 메인 화면 — data-state 값에 따라 레이아웃 변경 -->
     <main id="experience" data-state="arrival">
+      <!-- 03. 사진 레이어 — 풍경 → 명패 → 벤치 전체 -->
       <div class="scene" aria-hidden="true">
         <div id="seatedImages" class="seated-images">
-          <img id="viewImage" alt="" /><img id="plaqueImage" alt="" />
+          <img id="viewImage" alt="" />
+          <img id="plaqueImage" alt="" />
         </div>
         <img id="benchImage" class="bench-image" alt="" />
       </div>
       <div class="shade" aria-hidden="true"></div>
+      <!-- 04. 상단 메뉴 — 랜덤 벤치 / 볼륨 / 벤치 정보 -->
       <header class="topbar">
         <button
           id="randomButton"
@@ -32,6 +37,7 @@
           <span class="sf-symbol" aria-hidden="true">􀊝</span>
         </button>
         <div class="tools">
+          <!-- 마스터 볼륨 — 세로 슬라이더 -->
           <div class="volume-wrap">
             <button
               id="volumeButton"
@@ -59,6 +65,7 @@
               <button id="muteButton" type="button">mute</button>
             </div>
           </div>
+          <!-- 현재 벤치 정보 버튼 — 웹사이트 정보 버튼과 분리할 때 이곳 수정 -->
           <button
             id="infoButton"
             class="icon-button"
@@ -70,17 +77,20 @@
           </button>
         </div>
       </header>
+      <!-- 05. 이미지 파일 누락 안내 -->
       <div class="center-note" id="missingImage" hidden>
-        Photograph not available<br /><small
-          >Add the local image file to continue.</small
-        >
+        Photograph not available<br />
+        <small>Add the local image file to continue.</small>
       </div>
+      <!-- 06. 하단 푸터 -->
       <footer class="bottom">
+        <!-- 앉기 전 — Take a Seat -->
         <div id="arrivalControls" class="arrival-controls">
           <p class="eyebrow" id="arrivalNumber">MEMORIAL BENCH</p>
           <button id="seatButton" type="button">Take a Seat</button>
           <p class="headphones">best experienced with headphones</p>
         </div>
+        <!-- 앉은 후 — 소리와 사진 믹스 컨트롤 -->
         <div id="seatedControls" class="seated-controls" hidden>
           <div class="mix-labels">
             <label for="mix">Label</label>
@@ -100,24 +110,25 @@
             value="50"
             aria-label="Balance between plaque narration on the left and conversation on the right"
           />
+          <!-- 퍼센트는 CSS로 숨김. app.js에서 사용하는 ID 유지 -->
           <div class="mix-caption">
             <span id="plaquePercent" class="mix-caption-plaque">50%</span>
             <!-- <span>listen between memory and the present</span -->
-            <span id="conversationPercent" class="mix-caption-conversation"
-              >50%</span
-            >
+            <span id="conversationPercent" class="mix-caption-conversation">50%</span>
           </div>
         </div>
+        <!-- 자동재생 차단 시 안내 및 재시도 -->
         <p id="audioStatus" class="status" role="status" hidden></p>
         <button id="retryAudio" type="button" class="retry" hidden>
           resume sound
         </button>
       </footer>
     </main>
+    <!-- 07. 벤치 정보 패널 — 현재 디자인 유지 -->
     <dialog id="infoDialog" aria-labelledby="infoTitle">
       <div class="info-top">
-        <span class="eyebrow">THE PLACE / THE MEMORY</span
-        ><button
+        <span class="eyebrow">THE PLACE / THE MEMORY</span>
+        <button
           id="closeInfo"
           type="button"
           class="icon-button"
@@ -139,9 +150,7 @@
         <dd id="inscription" class="inscription"></dd>
         <dt>Bench source</dt>
         <dd>
-          <a id="benchSource" target="_blank" rel="noopener noreferrer"
-            >OpenBenches ↗</a
-          >
+          <a id="benchSource" target="_blank" rel="noopener noreferrer">OpenBenches ↗</a>
         </dd>
         <dt>Sound sources</dt>
         <dd id="soundSources"></dd>
