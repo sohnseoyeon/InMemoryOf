@@ -328,18 +328,11 @@ svg {
   width: 100%;
   max-width: none;
   margin: 0;
-  flex: 1;
 
   display: grid;
   grid-template-columns: 1fr;
-  grid-template-rows: auto 1fr auto;
-  row-gap: 12px;
-}
-.seated-controls::before {
-  content: "";
-  grid-row: 2;
-  width: 100%;
-  min-height: 60px;
+  grid-template-rows: auto auto;
+  row-gap: 8px;
 }
 .mix-labels,
 .mix-caption {
@@ -358,6 +351,7 @@ svg {
   font-size: 20px;
   font-weight: 500;
   line-height: 1;
+  margin-bottom: 12px;
 }
 
 .mix-labels label {
@@ -374,7 +368,7 @@ svg {
   margin: 8px 0 0;
   background: transparent;
   cursor: pointer;
-  grid-row: 3;
+  grid-row: 2;
   align-self: end;
   margin: 0;
 }
@@ -414,22 +408,35 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 .stand-button {
-  position: static;
-  transform: none;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
 
-  margin: 0;
-  padding: 0;
-  min-height: 0;
+  padding: 8px 8px;
 
-  font-family: neue-haas-unica, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0;
+  border-radius: 4px;
+  border: 2px solid #000;
+  background: #fff;
 
   color: #000;
+  text-align: center;
   text-decoration: none;
   text-shadow: none;
+  box-shadow: none;
+
+  font-family: neue-haas-unica, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+
+  min-height: 0;
+  margin: 0;
+}
+.stand-button:hover {
+  background: #f2f2f2;
+  color: #000;
 }
 .status {
   font-size: 11px;
@@ -669,7 +676,7 @@ a {
 .mix-caption-conversation {
   color: #000000;
   font-family: neue-haas-unica, sans-serif;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 400;
   line-height: 1;
   text-shadow: none;
@@ -681,7 +688,8 @@ a {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
 
-  --control-height: clamp(180px, 22.6667dvh, 260px);
+  /* --control-height: clamp(180px, 22.6667dvh, 260px); */
+  --control-height: auto;
 }
 
 /* 상단 이미지 영역 */
@@ -794,4 +802,122 @@ a {
   transform: translate(-50%, -50%);
   object-fit: cover;
   object-position: center;
+}
+
+/* Seated footer */
+#experience[data-state="seated"] .bottom {
+  grid-area: 2 / 1;
+  position: relative;
+  inset: auto;
+
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  box-sizing: border-box;
+
+  padding:
+    clamp(16px, 1.8056vw, 26px)
+    calc(clamp(16px, 3.4722vw, 50px) + env(safe-area-inset-right))
+    calc(clamp(14px, 1.5278vw, 22px) + env(safe-area-inset-bottom))
+    calc(clamp(16px, 2.9861vw, 43px) + env(safe-area-inset-left));
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  background: #fff;
+  color: #000;
+  text-shadow: none;
+}
+
+/* Footer 내부 레이아웃 */
+#experience[data-state="seated"] .seated-controls {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  flex: none;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  row-gap: clamp(10px, 1.1806vw, 17px);
+}
+
+/* 기존 파형 공간 제거 */
+.seated-controls::before {
+  content: none;
+}
+
+/* Label / leave this seat / Conversation */
+#experience[data-state="seated"] .mix-labels {
+  grid-row: 1;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+
+  margin: 0;
+  padding: 0;
+
+  font-family: neue-haas-unica, sans-serif;
+  font-size: clamp(12px, 1.3889vw, 20px);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.mix-labels label {
+  text-align: left;
+}
+
+.mix-labels span {
+  text-align: right;
+}
+
+/* Leave this seat 버튼 */
+#experience[data-state="seated"] .stand-button {
+  position: static;
+  transform: none;
+
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+
+  box-sizing: border-box;
+  min-height: 35px;
+  padding: 8px 10px;
+  margin: 0;
+
+  border: 2px solid #000;
+  border-radius: 10px;
+  background: #fff;
+
+  color: #000;
+  font-family: neue-haas-unica, sans-serif;
+  font-size: clamp(11px, 1vw, 14px);
+  font-weight: 500;
+  line-height: 15px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+/* 조절바 */
+#experience[data-state="seated"] #mix {
+  grid-row: 2;
+
+  width: 100%;
+  height: 35px;
+  margin: 0;
+  padding: 0;
+}
+
+/* 퍼센트 숨기기 */
+.mix-caption {
+  display: none;
+}
+
+.seated-controls[hidden] {
+  display: none !important;
 }
