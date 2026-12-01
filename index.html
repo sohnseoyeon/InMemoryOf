@@ -11,6 +11,12 @@
     <title>take a seat — memorial benches</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="https://use.typekit.net/ixy3adn.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Asta+Sans:wght@300..800&display=swap"
+      rel="stylesheet"
+    />
     <script defer src="benches.js"></script>
     <script defer src="app.js"></script>
   </head>
@@ -65,6 +71,15 @@
               <button id="muteButton" type="button">mute</button>
             </div>
           </div>
+          <!-- 한영 전환 버튼 -->
+          <button
+            id="languageButton"
+            class="icon-button"
+            type="button"
+            aria-label="Switch to Korean"
+          >
+            EN
+          </button>
           <!-- 현재 벤치 정보 버튼 — 웹사이트 정보 버튼과 분리할 때 이곳 수정 -->
           <button
             id="infoButton"
@@ -73,7 +88,7 @@
             aria-label="Bench information"
             aria-haspopup="dialog"
           >
-            <span class="sf-symbol" aria-hidden="true">􃝪</span>
+            <span class="sf-symbol" aria-hidden="true">􀅳</span>
           </button>
         </div>
       </header>
@@ -87,19 +102,19 @@
         <!-- 앉기 전 — Take a Seat -->
         <div id="arrivalControls" class="arrival-controls">
           <p class="eyebrow" id="arrivalNumber">MEMORIAL BENCH</p>
-          <button id="seatButton" type="button">Take a Seat</button>
+          <button id="seatButton" type="button" data-en="Take a Seat" data-ko="자리에 앉기">Take a Seat</button>
           <p class="headphones">best experienced with headphones</p>
         </div>
         <!-- 앉은 후 — 소리와 사진 믹스 컨트롤 -->
         <div id="seatedControls" class="seated-controls" hidden>
-          <div class="mix-labels">
-            <label for="mix">Label</label>
+          <div class="mix-labels" data-en="Epitaph" data-ko="추모명패">
+            <label for="mix">Epitaph</label>
 
-            <button id="standButton" type="button" class="stand-button">
-              leave this seat
+            <button id="standButton" type="button" class="stand-button" data-en="Leave this Seat" data-ko="자리에서 일어나기">
+              Leave this Seat
             </button>
 
-            <span>Conversation</span>
+            <span data-en="Conversation" data-ko="일상 대화">Conversation</span>
           </div>
           <input
             id="mix"
@@ -114,7 +129,9 @@
           <div class="mix-caption">
             <span id="plaquePercent" class="mix-caption-plaque">50%</span>
             <!-- <span>listen between memory and the present</span -->
-            <span id="conversationPercent" class="mix-caption-conversation">50%</span>
+            <span id="conversationPercent" class="mix-caption-conversation"
+              >50%</span
+            >
           </div>
         </div>
         <!-- 자동재생 차단 시 안내 및 재시도 -->
@@ -142,15 +159,17 @@
       <h1 id="infoTitle">Memorial bench</h1>
       <p id="infoStatus" class="info-status" role="status"></p>
       <dl>
-        <dt>Address</dt>
+        <dt data-en="Address" data-ko="주소">Address</dt>
         <dd id="address"></dd>
-        <dt>Latitude / Longitude</dt>
+        <dt data-en="Latitude, Longitude" data-ko="위도, 경도">Latitude, Longitude</dt>
         <dd id="coordinates"></dd>
-        <dt>Inscription</dt>
+        <dt data-en="Inscription" data-ko="추모명패 문구">Inscription</dt>
         <dd id="inscription" class="inscription"></dd>
         <dt>Bench source</dt>
         <dd>
-          <a id="benchSource" target="_blank" rel="noopener noreferrer">OpenBenches ↗</a>
+          <a id="benchSource" target="_blank" rel="noopener noreferrer"
+            >OpenBenches ↗</a
+          >
         </dd>
         <dt>Sound sources</dt>
         <dd id="soundSources"></dd>

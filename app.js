@@ -452,6 +452,33 @@ async function showInfo() {
 }
 
 // ============================================================================
+// 언어 설정 — 한국어 / 영어 전환
+// ============================================================================
+
+let currentLanguage = "en";
+
+function updateLanguage() {
+  // 문서 언어 설정
+  document.documentElement.lang = currentLanguage;
+
+  // 번역이 지정된 모든 텍스트 변경
+  document.querySelectorAll("[data-en][data-ko]").forEach((el) => {
+    el.textContent = el.dataset[currentLanguage];
+  });
+
+  // 언어 전환 버튼 표시 변경
+  const languageButton = document.getElementById("languageButton");
+
+  languageButton.textContent =
+    currentLanguage === "en" ? "EN" : "한";
+
+  languageButton.setAttribute(
+    "aria-label",
+    currentLanguage === "en" ? "Switch to Korean" : "영어로 전환"
+  );
+}
+
+// ============================================================================
 // 09. 이벤트 연결
 // ============================================================================
 
@@ -498,6 +525,12 @@ document.addEventListener("keydown", (e) => {
 });
 
 window.addEventListener("click", unlockAudio, true);
+
+// 한영 전환
+document.getElementById("languageButton").addEventListener("click", () => {
+  currentLanguage = currentLanguage === "en" ? "ko" : "en";
+  updateLanguage();
+});
 
 // ============================================================================
 // 10. 앱 시작 — 기본 볼륨 설정 후 첫 벤치 선택

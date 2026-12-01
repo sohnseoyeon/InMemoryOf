@@ -7,7 +7,12 @@
   --muted: #d4d5ca;
   --black: #000;
   --white: #fff;
-  --font-ui: neue-haas-unica, sans-serif;
+  /* 영문 및 숫자 */
+  --font-en: "neue-haas-unica";
+  /* 한글 */
+  --font-ko: "Asta Sans";
+  /* 한영 섞어짜기 */
+  --font-ui: var(--font-en), var(--font-ko), sans-serif;
   --button-border: 2px solid var(--black);
   --button-radius: 10px;
 
@@ -24,15 +29,35 @@
   --mix-track-height: 5px;
   --mix-thumb-size: 19px;
 
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-ui);
   background: #171b18;
   color: var(--ink);
+
+  /* 언어별 본문 서체 굵기 */
+--weight-en: 400;
+--weight-ko: 500;
+
+/* 기본 본문 굵기 */
+--weight-body: var(--weight-en);
+}
+
+/* 한국어 모드 */
+html[lang="ko"] {
+  --weight-body: var(--weight-ko);
 }
 
 /* 02. 기본 초기화 및 접근성 ------------------------------------------------ */
-* { box-sizing: border-box; }
-body { margin: 0; }
-button, input, a { -webkit-tap-highlight-color: transparent; }
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
 button {
   color: inherit;
   font: inherit;
@@ -40,13 +65,22 @@ button {
   border: 0;
   cursor: pointer;
 }
-button:hover { color: #fff; }
-button:focus-visible, input:focus-visible, a:focus-visible {
+button:hover {
+  color: #fff;
+}
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 5px;
 }
-[hidden] { display: none !important; }
-a { color: inherit; text-underline-offset: 4px; }
+[hidden] {
+  display: none !important;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
 
 /* 03. 화면 구조와 사진 — arrival: 전체 / seated: 이미지 + 푸터 --------------- */
 #experience {
@@ -63,26 +97,47 @@ a { color: inherit; text-underline-offset: 4px; }
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
 }
-.scene, .seated-images, .scene img, .shade {
+.scene,
+.seated-images,
+.scene img,
+.shade {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-.scene { z-index: -3; overflow: hidden; }
+.scene {
+  z-index: -3;
+  overflow: hidden;
+}
 .scene img {
   display: block;
   object-fit: cover; /* 사진 비율 유지 + 영역 채우기. contain으로 바꾸면 전체 사진 표시 */
   object-position: center;
 }
-.scene img:not([src]) { visibility: hidden; }
-.seated-images, .bench-image { transition: opacity 0.7s ease; }
-.seated-images { opacity: 0; }
-.bench-image { opacity: 1; }
+.scene img:not([src]) {
+  visibility: hidden;
+}
+.seated-images,
+.bench-image {
+  transition: opacity 0.7s ease;
+}
+.seated-images {
+  opacity: 0;
+}
+.bench-image {
+  opacity: 1;
+}
 .shade {
   z-index: -1;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.52), transparent 23%, transparent 55%, rgba(0, 0, 0, 0.64) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.52),
+    transparent 23%,
+    transparent 55%,
+    rgba(0, 0, 0, 0.64) 100%
+  );
 }
 /* 앉은 상태에서는 이미지와 그라데이션 모두 첫 번째 Grid 행에 배치 */
 #experience[data-state="seated"] .scene,
@@ -92,11 +147,18 @@ a { color: inherit; text-underline-offset: 4px; }
   inset: auto;
   min-height: 0;
 }
-#experience[data-state="seated"] .seated-images { opacity: 1; }
-#experience[data-state="seated"] .bench-image { opacity: 0; }
+#experience[data-state="seated"] .seated-images {
+  opacity: 1;
+}
+#experience[data-state="seated"] .bench-image {
+  opacity: 0;
+}
 
 /* 04. 공통 버튼 디자인 ---------------------------------------------------- */
-.text-button, .icon-button, #seatButton, .stand-button {
+.text-button,
+.icon-button,
+#seatButton,
+.stand-button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -111,11 +173,29 @@ a { color: inherit; text-underline-offset: 4px; }
   min-width: 0;
   min-height: 0;
 }
-.text-button, .icon-button { padding: 8px 10px; gap: 10px; }
-.text-button { font-size: 13px; letter-spacing: 0.04em; }
-.icon-button { width: 52px; }
-.text-button:hover, .icon-button:hover { background: #e8e8e8; color: #000; }
-#seatButton:hover, .stand-button:hover { background: #f2f2f2; color: #000; }
+.text-button,
+.icon-button {
+  padding: 8px 10px;
+  gap: 10px;
+}
+.text-button {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+.icon-button {
+  width: 52px;
+  height: 40px
+}
+.text-button:hover,
+.icon-button:hover {
+  background: #e8e8e8;
+  color: #000;
+}
+#seatButton:hover,
+.stand-button:hover {
+  background: #f2f2f2;
+  color: #000;
+}
 .sf-symbol {
   display: inline-flex;
   justify-content: center;
@@ -136,6 +216,26 @@ a { color: inherit; text-underline-offset: 4px; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+#languageButton {
+    font-family: var(--font-ui);
+    font-size: 20px;
+}
+
+#infoButton {
+    font-family: "SF Pro Text", "SF Pro", system-ui;
+    font-weight: 700;
+    font-size: 20px;
+    padding: 6px 10px;
+}
+
+/* 정보 버튼 내부 아이콘 */
+#infoButton .sf-symbol {
+  font-weight: 500;
+  font-size: 19px;
+}
+
+
 
 /* 05. 상단 메뉴 — 랜덤 벤치 / 볼륨 / 벤치 정보 ----------------------------- */
 .topbar {
@@ -159,11 +259,39 @@ a { color: inherit; text-underline-offset: 4px; }
   margin-left: auto;
 }
 
+/* 한영 전환 버튼 */
+#languageButton {
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+/* '한'이 표시될 때만 굵기 변경 */
+html[lang="ko"] #languageButton {
+  font-weight: 700;
+}
+
+html[lang="ko"] #seatButton{
+  font-weight: 900;
+}
+
 /* 06. 마스터 볼륨 — 버튼, 팝업, 세로 슬라이더 ------------------------------- */
-.volume-wrap { position: relative; }
-#volumeButton { display: inline-grid; place-items: center; gap: 0; }
-#volumeButton .sf-symbol { grid-area: 1 / 1; }
-#volumeButton .volume-size { visibility: hidden; }
+.volume-wrap {
+  position: relative;
+}
+#volumeButton {
+  display: inline-grid;
+  place-items: center;
+  gap: 0;
+}
+#volumeButton .sf-symbol {
+  grid-area: 1 / 1;
+}
+#volumeButton .volume-size {
+  visibility: hidden;
+}
 .volume-panel {
   position: absolute;
   top: 54px;
@@ -186,7 +314,9 @@ a { color: inherit; text-underline-offset: 4px; }
   font: 400 12px/1 var(--font-ui);
   text-shadow: none;
 }
-#muteButton { display: none; } /* JS 참조 유지 */
+#muteButton {
+  display: none;
+} /* JS 참조 유지 */
 .master-slider {
   --volume: 75%; /* app.js에서 실시간 갱신 */
   --thumb-size: 20px;
@@ -247,9 +377,14 @@ a { color: inherit; text-underline-offset: 4px; }
   box-shadow: none;
   cursor: grab;
 }
-#master:active::-webkit-slider-thumb { cursor: grabbing; }
+#master:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
 /* Firefox 전용: 브라우저마다 range 의사 요소 이름이 다름 */
-#master::-moz-range-track { background: transparent; border: none; }
+#master::-moz-range-track {
+  background: transparent;
+  border: none;
+}
 #master::-moz-range-thumb {
   width: var(--thumb-size);
   height: var(--thumb-size);
@@ -277,12 +412,16 @@ a { color: inherit; text-underline-offset: 4px; }
   justify-items: center;
   margin-bottom: 40px;
 }
-#arrivalNumber, .headphones { display: none; } /* JS 참조 및 향후 재사용을 위해 HTML 유지 */
+#arrivalNumber,
+.headphones {
+  display: none;
+} /* JS 참조 및 향후 재사용을 위해 HTML 유지 */
 #seatButton {
   padding: 12px 40px 15px;
   font: 600 clamp(22px, 6vw, 30px)/1 var(--font-ui);
   letter-spacing: 0;
-  max-width: 100%;
+  width: 242px;
+  height: 65px;
 }
 
 /* 08. 앉은 후 — 흰색 푸터 / 제목 행 / Leave this seat ------------------------ */
@@ -304,7 +443,9 @@ a { color: inherit; text-underline-offset: 4px; }
   color-scheme: light;
   text-shadow: none;
 }
-#experience[data-state="seated"] .bottom :focus-visible { outline-color: #000; }
+#experience[data-state="seated"] .bottom :focus-visible {
+  outline-color: #000;
+}
 .seated-controls {
   width: 100%;
   min-width: 0;
@@ -319,8 +460,12 @@ a { color: inherit; text-underline-offset: 4px; }
   gap: 8px;
   font: 500 clamp(12px, 1.3889vw, 20px)/1 var(--font-ui);
 }
-.mix-labels label { text-align: left; }
-.mix-labels span { text-align: right; }
+.mix-labels label {
+  text-align: left;
+}
+.mix-labels span {
+  text-align: right;
+}
 .stand-button {
   min-height: var(--mix-row-height);
   padding: 8px 10px;
@@ -330,7 +475,9 @@ a { color: inherit; text-underline-offset: 4px; }
   white-space: nowrap;
 }
 /* 퍼센트는 화면에서 숨기되 app.js의 값 갱신은 유지 */
-.mix-caption { display: none; }
+.mix-caption {
+  display: none;
+}
 
 /* 09. 가로 믹스 슬라이더 — 왼쪽 명패 / 오른쪽 대화 ------------------------- */
 #mix {
@@ -375,10 +522,23 @@ a { color: inherit; text-underline-offset: 4px; }
 }
 
 /* 10. 파일 누락 / 오디오 자동재생 안내 -------------------------------------- */
-.status { font-size: 11px; color: #f1dfb7; margin: 8px 0 0; overflow-wrap: anywhere; }
-.retry { font-size: 12px; text-decoration: underline; margin-top: 8px; }
-#experience[data-state="seated"] .status { color: #555; }
-#experience[data-state="seated"] .retry:hover { color: #000; }
+.status {
+  font-size: 11px;
+  color: #f1dfb7;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+.retry {
+  font-size: 12px;
+  text-decoration: underline;
+  margin-top: 8px;
+}
+#experience[data-state="seated"] .status {
+  color: #555;
+}
+#experience[data-state="seated"] .retry:hover {
+  color: #000;
+}
 .center-note {
   position: absolute;
   top: 46%;
@@ -390,7 +550,10 @@ a { color: inherit; text-underline-offset: 4px; }
   font-size: 24px;
   color: #e5e5d8;
 }
-.center-note small { font: 12px system-ui; color: #c2c6bb; }
+.center-note small {
+  font: 12px system-ui;
+  color: #c2c6bb;
+}
 
 /* 11. 벤치 정보 패널 — 현재 우측 사이드 패널 디자인 유지 --------------------- */
 #infoDialog {
@@ -406,16 +569,40 @@ a { color: inherit; text-underline-offset: 4px; }
   color: var(--ink);
   border: 0;
   border-left: 1px solid #ffffff24;
-  padding: calc(24px + env(safe-area-inset-top))
-    clamp(22px, 5vw, 42px) calc(28px + env(safe-area-inset-bottom));
+  padding: calc(24px + env(safe-area-inset-top)) clamp(22px, 5vw, 42px)
+    calc(28px + env(safe-area-inset-bottom));
   overflow: auto;
 }
-#infoDialog::backdrop { background: #0007; backdrop-filter: blur(4px); }
-.info-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.eyebrow { font-size: 10px; font-weight: 500; letter-spacing: 0.2em; color: var(--muted); }
-#infoTitle { font: 400 clamp(30px, 5vw, 46px)/1.1 Georgia, serif; margin: 28px 0 12px; }
-.info-status { font-size: 12px; color: #d3c7a6; line-height: 1.5; }
-#infoDialog dl { margin: 25px 0; }
+#infoDialog::backdrop {
+  background: #0007;
+  backdrop-filter: blur(4px);
+}
+.info-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.eyebrow {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+#infoTitle {
+  font:
+    400 clamp(30px, 5vw, 46px)/1.1 Georgia,
+    serif;
+  margin: 28px 0 12px;
+}
+.info-status {
+  font-size: 12px;
+  color: #d3c7a6;
+  line-height: 1.5;
+}
+#infoDialog dl {
+  margin: 25px 0;
+}
 #infoDialog dt {
   font-size: 10px;
   letter-spacing: 0.13em;
@@ -431,24 +618,49 @@ a { color: inherit; text-underline-offset: 4px; }
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-#infoDialog .inscription { font-family: Georgia, serif; font-size: 21px; }
-#soundSources > * { display: block; }
+#infoDialog .inscription {
+  font-family: Georgia, serif;
+  font-size: 21px;
+}
+#soundSources > * {
+  display: block;
+}
 
 /* 12. 반응형 및 접근성 — 화면 크기별 변경만 이곳에서 관리 -------------------- */
 @media (max-width: 480px) {
-  :root { --tool-gap: 6px; }
-  .topbar { gap: 4px; }
-  .text-button { font-size: 12px; gap: 7px; }
-  .mix-labels { gap: 4px; }
+  :root {
+    --tool-gap: 6px;
+  }
+  .topbar {
+    gap: 4px;
+  }
+  .text-button {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .mix-labels {
+    gap: 4px;
+  }
 }
 /* 아주 좁은 화면에서 Conversation과 가운데 버튼이 겹치지 않도록 */
 @media (max-width: 340px) {
-  .mix-labels span { overflow-wrap: anywhere; }
+  .mix-labels span {
+    overflow-wrap: anywhere;
+  }
 }
 @media (max-height: 430px) {
-  :root { --footer-top: 10px; --footer-bottom: 10px; --footer-gap: 8px; }
-  #experience[data-state="arrival"] .bottom { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  :root {
+    --footer-top: 10px;
+    --footer-bottom: 10px;
+    --footer-gap: 8px;
+  }
+  #experience[data-state="arrival"] .bottom {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .seated-images, .bench-image { transition: none; }
+  .seated-images,
+  .bench-image {
+    transition: none;
+  }
 }
