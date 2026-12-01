@@ -208,7 +208,7 @@ function makeTrack(role, path) {
       ? 1 - Number(ui.mix.value) / 100
       : role === "conversation"
         ? Number(ui.mix.value) / 100
-        : 1;
+        : 0.25;
   source.connect(gain).connect(pan).connect(master);
   const track = { el, source, gain, pan, error: false, blocked: false };
   el.addEventListener("error", () => {
