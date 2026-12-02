@@ -203,7 +203,7 @@ function makeTrack(role, path) {
       ? 1 - Number(ui.mix.value) / 100
       : role === "conversation"
         ? Number(ui.mix.value) / 100
-        : 0.25;
+        : 0.7;
   source.connect(gain).connect(pan).connect(master);
   const track = { el, source, gain, pan, error: false, blocked: false };
   el.addEventListener("error", () => {
@@ -263,7 +263,10 @@ async function playTracks() {
     });
   });
   await Promise.allSettled([resume, ...playing]);
-  if (token === generation && active.some(([role, track]) => tracks[role] === track)) {
+  if (
+    token === generation &&
+    active.some(([role, track]) => tracks[role] === track)
+  ) {
     refreshAudioStatus();
   }
 }
@@ -271,9 +274,7 @@ function startAudio() {
   try {
     createGraph();
 
-    const activeRoles = seated
-      ? roles
-      : ["ambience"];
+    const activeRoles = seated ? roles : ["ambience"];
 
     for (const role of activeRoles) {
       if (!tracks[role]) {
@@ -312,9 +313,9 @@ function updateMaster() {
   ui.volumeValue.textContent = `${v}%`;
   ui.muteButton.textContent = v === 0 ? "unmute" : "mute";
 
-  // 볼륨에 따라 아이콘 변경
-  ui.volumeButton.querySelector(".sf-symbol").textContent =
-    v === 0 ? "􀊣" : "􀊧";
+  // 볼륨에 따라 SVG 아이콘 변경
+  ui.volumeButton.querySelector(".ui-icon").src =
+    v === 0 ? "assets/icons/mute.svg" : "assets/icons/volume.svg";
 
   if (graph) smooth(graph.master.gain, v / 100);
   if (v > 0) lastVolume = v;
@@ -337,6 +338,26 @@ const infoField = (id) => ui.benchInfoPanel.querySelector(`#${id}`);
 function setInfoText(id, text) {
   const el = infoField(id);
   if (el) el.textContent = text;
+}
+
+// 주소 및 좌표를 Google Maps 링크로 표시
+function setMapLink(id, text, query) {
+  const el = infoField(id);
+  if (!el) return;
+
+  el.textContent = text;
+
+  if (!query) return;
+
+  const link = document.createElement("a");
+
+  link.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = text;
+
+  el.replaceChildren(link);
 }
 
 // 실제 출처 URL만 링크로 표시. 값이 없으면 안내 문구를 표시.
@@ -366,19 +387,35 @@ function renderInfo(bench, remote, status = "") {
   const unavailable = "Not available";
   setInfoText("benchInfoTitle", `Memorial bench ${bench.id}`);
   setInfoText("infoStatus", status);
-  setInfoText("address", validText(bench.address) || data.address || unavailable);
+  // 주소 — Google Maps 주소 검색
+  const address = validText(bench.address) || validText(data.address);
+
+  setMapLink("address", address || unavailable, address);
+
+  // 위도, 경도 — Google Maps 좌표 검색
   const lat = bench.latitude ?? data.latitude;
   const lon = bench.longitude ?? data.longitude;
-  setInfoText("coordinates", Number.isFinite(lat) && Number.isFinite(lon)
-    ? `${lat.toFixed(6)}, ${lon.toFixed(6)}` : unavailable);
-  setInfoText("inscription", validText(bench.inscription) || data.inscription || unavailable);
+
+  const coordinates =
+    Number.isFinite(lat) && Number.isFinite(lon)
+      ? `${lat.toFixed(6)}, ${lon.toFixed(6)}`
+      : null;
+
+  setMapLink("coordinates", coordinates || unavailable, coordinates);
+  setInfoText(
+    "inscription",
+    validText(bench.inscription) || data.inscription || unavailable,
+  );
 
   renderSource("benchSource", bench.benchSource);
   renderSource("ambienceSource", bench.soundSources?.ambience);
   renderSource("conversationSource", bench.soundSources?.conversation);
   // 선택 항목: HTML에 추가하면 명패 음원 출처와 사진 크레딧도 표시.
   renderSource("plaqueSource", bench.soundSources?.plaque);
-  setInfoText("imageCredits", validText(bench.imageCredits) || data.credits || unavailable);
+  setInfoText(
+    "imageCredits",
+    validText(bench.imageCredits) || data.credits || unavailable,
+  );
 }
 
 async function getMetadata(id) {
@@ -454,9 +491,14 @@ function toggleBenchInfo(open = ui.benchInfoPanel.hidden) {
     const textNode = Array.from(ui.benchInfoButton.childNodes).find(
       (node) => node.nodeType === 3 && node.textContent.trim(),
     );
-    const text = currentLanguage === "ko"
-      ? (open ? "벤치 정보 닫기" : "벤치 정보 보기")
-      : (open ? "Hide Bench" : "Show Bench");
+    const text =
+      currentLanguage === "ko"
+        ? open
+          ? "벤치 정보 닫기"
+          : "벤치 정보 보기"
+        : open
+          ? "Hide Bench"
+          : "Show Bench";
     if (textNode) textNode.textContent = text + " ";
     else ui.benchInfoButton.prepend(document.createTextNode(text + " "));
   }
@@ -516,14 +558,11 @@ function updateLanguage() {
   // 한영 전환 버튼
   const languageButton = ui.languageButton;
 
-  languageButton.textContent =
-    currentLanguage === "en" ? "EN" : "한";
+  languageButton.textContent = currentLanguage === "en" ? "EN" : "한";
 
   languageButton.setAttribute(
     "aria-label",
-    currentLanguage === "en"
-      ? "Switch to Korean"
-      : "영어로 전환"
+    currentLanguage === "en" ? "Switch to Korean" : "영어로 전환",
   );
 
   // 웹사이트 정보 버튼의 접근성 문구
@@ -532,8 +571,12 @@ function updateLanguage() {
   ui.infoButton.setAttribute(
     "aria-label",
     currentLanguage === "en"
-      ? (siteInfoOpen ? "Close information" : "About this project")
-      : (siteInfoOpen ? "정보 닫기" : "프로젝트 소개")
+      ? siteInfoOpen
+        ? "Close information"
+        : "About this project"
+      : siteInfoOpen
+        ? "정보 닫기"
+        : "프로젝트 소개",
   );
 }
 

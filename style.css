@@ -27,34 +27,32 @@
   --mix-thumb-size: 36px;
 
   /* 전체 인터페이스 공통 여백 */
---side-edge: clamp(16px, 2.9861vw, 43px);
---header-top: clamp(16px, 2.7778vw, 40px);
+  --side-edge: clamp(16px, 2.9861vw, 43px);
+  --header-top: clamp(16px, 2.7778vw, 40px);
 
-/* 웹사이트 정보뷰 헤더 */
---site-info-header-bottom: 16px;
+  /* 웹사이트 정보뷰 헤더 */
+  --site-info-header-bottom: 16px;
 
---site-info-header-height: calc(
-  var(--top-edge) +
-  env(safe-area-inset-top) +
-  40px +
-  var(--site-info-header-bottom)
-);
+  --site-info-header-height: calc(
+    var(--top-edge) + env(safe-area-inset-top) + 40px +
+      var(--site-info-header-bottom)
+  );
 
-/* 헤더 및 푸터 좌우 여백 통일 */
---top-edge: var(--side-edge);
---footer-right: var(--side-edge);
---footer-left: var(--side-edge);
+  /* 헤더 및 푸터 좌우 여백 통일 */
+  --top-edge: var(--side-edge);
+  --footer-right: var(--side-edge);
+  --footer-left: var(--side-edge);
 
   font-family: var(--font-ui);
   background: #171b18;
   color: var(--ink);
 
   /* 언어별 본문 서체 굵기 */
---weight-en: 400;
---weight-ko: 500;
+  --weight-en: 400;
+  --weight-ko: 500;
 
-/* 기본 본문 굵기 */
---weight-body: var(--weight-en);
+  /* 기본 본문 굵기 */
+  --weight-body: var(--weight-en);
 }
 
 /* 한국어 모드 */
@@ -174,7 +172,8 @@ a {
 .text-button,
 .icon-button,
 #seatButton,
-.stand-button, .bench-info-button {
+.stand-button,
+.bench-info-button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -193,11 +192,7 @@ a {
 }
 
 .stand-button {
-    width: 137px;
-}
-
-.bench-info-button {
-    width: 146px;
+  width: 137px;
 }
 
 .text-button,
@@ -209,10 +204,55 @@ a {
   font-size: 13px;
   letter-spacing: 0.04em;
 }
-.icon-button {
+/* 헤더 버튼 공통 크기 및 정렬 */
+.topbar .text-button,
+.topbar .icon-button {
+  box-sizing: border-box;
+
   width: 52px;
-  height: 40px
+  height: 40px;
+  flex-shrink: 0;
+
+  padding: 0;
+  gap: 0;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
+/* Shuffle */
+#randomButton {
+  padding: 7px 10px;
+}
+
+/* Volume */
+#volumeButton {
+  padding: 8px 10px;
+}
+
+/* Mute */
+#volumeButton:has(img[src$="mute.svg"]) {
+  padding: 8px 14px;
+}
+
+/* Info */
+#infoButton {
+  padding: 8px 16px;
+}
+
+/* 헤더 SVG 이미지 크기 */
+.topbar .ui-icon {
+  display: block;
+
+  width: 100%;
+  height: 20px;
+
+  object-fit: contain;
+  object-position: center;
+
+  flex-shrink: 0;
+}
+
 .text-button:hover,
 .icon-button:hover {
   background: #e8e8e8;
@@ -234,15 +274,12 @@ a {
   color: #000;
 }
 .sf-symbol-info {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  font-family: "SF Pro Text", "SF Pro", system-ui;
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0;
-  color: #000;
+  display: block;
+  height: 16px;
+  width: auto;
+  margin: 0;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .icon-button svg {
@@ -256,24 +293,22 @@ a {
 }
 
 #languageButton {
-    font-family: var(--font-ui);
-    font-size: 20px;
+  font-family: var(--font-ui);
+  font-size: 20px;
 }
 
-#infoButton {
-    font-family: "SF Pro Text", "SF Pro", system-ui;
-    font-weight: 700;
-    font-size: 20px;
-    padding: 6px 10px;
+/* SVG 이미지 아이콘 공통 설정 */
+.ui-icon {
+  display: block;
+
+  width: 20px;
+  height: 20px;
+
+  object-fit: contain;
+  object-position: center;
+
+  flex-shrink: 0;
 }
-
-/* 정보 버튼 내부 아이콘 */
-#infoButton .sf-symbol {
-  font-weight: 500;
-  font-size: 19px;
-}
-
-
 
 /* 05. 상단 메뉴 — 랜덤 벤치 / 볼륨 / 벤치 정보 ----------------------------- */
 .topbar {
@@ -311,24 +346,13 @@ html[lang="ko"] #languageButton {
   font-weight: 700;
 }
 
-html[lang="ko"] #seatButton{
+html[lang="ko"] #seatButton {
   font-weight: 900;
 }
 
 /* 06. 마스터 볼륨 — 버튼, 팝업, 세로 슬라이더 ------------------------------- */
 .volume-wrap {
   position: relative;
-}
-#volumeButton {
-  display: inline-grid;
-  place-items: center;
-  gap: 0;
-}
-#volumeButton .sf-symbol {
-  grid-area: 1 / 1;
-}
-#volumeButton .volume-size {
-  visibility: hidden;
 }
 .volume-panel {
   position: absolute;
@@ -532,7 +556,7 @@ html[lang="ko"] .mix-labels {
 }
 
 .show-bench {
-    margin: 0;
+  margin: 0;
 }
 
 /* 자리에서 일어나기 버튼 — 검은색 */
@@ -597,6 +621,11 @@ html[lang="ko"] .mix-labels {
   line-height: 1;
 
   white-space: nowrap;
+}
+
+.bench-actions .bench-info-button {
+  height: 35px;
+  padding: 7.5px 10px;
 }
 
 /* 영문 버튼의 시각적 수직 정렬 보정 */
@@ -770,16 +799,16 @@ html[lang="ko"] .bench-actions button {
 
 .bench-info-panel {
   position: absolute;
-  
+
   /* left: calc(var(--footer-left) * -1);
   right: calc(var(--footer-right) * -1);
   bottom: calc(100% + 10px); 버튼보다 10px 위 */
 
-left: 0;
+  left: 0;
   right: 0;
   bottom: calc(100% + 10px);
 
-    /* 패널 너비 */
+  /* 패널 너비 */
   width: auto;
   min-width: 0;
   max-width: 100%;
@@ -796,7 +825,7 @@ left: 0;
 
   /* max-height: min(68vh, 620px); */
   overflow: auto;
-  
+
   box-sizing: border-box;
 }
 
@@ -825,9 +854,7 @@ left: 0;
   column-gap: clamp(24px, 10.416667vw, 150px);
 
   /* 내부 여백 */
-  padding:
-    clamp(24px, 6.041667vw, 87px)
-    clamp(20px, 7.083334vw, 102px);
+  padding: clamp(24px, 6.041667vw, 87px) clamp(20px, 7.083334vw, 102px);
 }
 
 /* 각 열 내부의 정보 항목 배치 */
@@ -861,8 +888,13 @@ left: 0;
   font-weight: 500;
   line-height: 1.6;
   color: #000;
-  text-decoration: none;
   overflow-wrap: anywhere;
+}
+
+.bench-info-item a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
 }
 
 .bench-info-item a:hover {
@@ -987,7 +1019,6 @@ left: 0;
   text-align: center;
 }
 
-
 /* 실제 스크롤이 발생하는 영역 */
 .site-info-scroll {
   flex: 1;
@@ -1001,7 +1032,6 @@ left: 0;
   -webkit-overflow-scrolling: touch;
 }
 
-
 /* 정보뷰 콘텐츠 전체 배치 */
 .site-info-content {
   display: flex;
@@ -1011,16 +1041,14 @@ left: 0;
   width: 100%;
   min-height: 100%;
 
-  padding:
-    clamp(24px, 3.4vw, 49px)
+  padding: clamp(24px, 3.4vw, 49px)
     calc(var(--side-edge) + env(safe-area-inset-right))
     calc(clamp(48px, 9vw, 100px) + env(safe-area-inset-bottom))
     calc(var(--side-edge) + env(safe-area-inset-left));
 
   /* 각 섹션 사이의 최소 간격 */
-    gap: 140px;
+  gap: 140px;
 }
-
 
 /* 기본 여백 초기화 */
 .site-info h1,
@@ -1028,7 +1056,6 @@ left: 0;
 .site-info p {
   margin: 0;
 }
-
 
 /* 프로젝트 제목 */
 .site-info h1 {
@@ -1039,7 +1066,6 @@ left: 0;
   margin-bottom: clamp(24px, 2.5vw, 36px);
 }
 
-
 /* 섹션 제목 */
 .site-info h2 {
   font-size: clamp(24px, 2.2222vw, 32px);
@@ -1049,14 +1075,12 @@ left: 0;
   margin-bottom: clamp(16px, 1.6667vw, 24px);
 }
 
-
 /* 본문 */
 .site-info-copy {
   font-size: clamp(14px, 1.1112vw, 16px);
   line-height: 1.6;
   font-weight: var(--weight-body);
 }
-
 
 html[lang="ko"] .site-info-copy p {
   font-weight: 400;
@@ -1083,7 +1107,6 @@ html[lang="ko"] .site-info-listen strong {
   margin-bottom: clamp(24px, 3.125vw, 45px);
 }
 
-
 /* 개별 소리 설명 */
 .site-info-sound {
   display: flex;
@@ -1096,7 +1119,6 @@ html[lang="ko"] .site-info-listen strong {
   font-size: clamp(14px, 1.1112vw, 16px);
 }
 
-
 /* 이어폰 및 헤드폰 아이콘 */
 .site-info-sound svg {
   width: 28px;
@@ -1104,12 +1126,10 @@ html[lang="ko"] .site-info-listen strong {
   flex-shrink: 0;
 }
 
-
 /* 감상 방법 마지막 문장 */
 .site-info-stay {
   font-size: clamp(14px, 1.1112vw, 16px);
 }
-
 
 /* 출처 링크 */
 .site-info a {
@@ -1117,7 +1137,6 @@ html[lang="ko"] .site-info-listen strong {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-
 
 /* 제작자 */
 .site-info-producer {
@@ -1127,7 +1146,6 @@ html[lang="ko"] .site-info-listen strong {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-
 
 /* ==========================================================================
    14. 정보뷰가 열렸을 때의 고정 헤더
@@ -1150,58 +1168,54 @@ html[lang="ko"] .site-info-listen strong {
   padding-bottom: var(--site-info-header-bottom);
 }
 
-
 /* 랜덤 벤치 버튼 숨김 */
 #experience[data-site-info="open"] #randomButton {
   display: none;
 }
-
 
 /* 기본 상태에서는 X 아이콘 숨김 */
 #infoButton .site-info-close-icon {
   display: none;
 }
 
-
 /* 정보뷰가 열리면 기존 info 아이콘 숨김 */
-#experience[data-site-info="open"]
-#infoButton .site-info-open-icon {
+#experience[data-site-info="open"] #infoButton .site-info-open-icon {
   display: none;
 }
 
-
 /* 정보뷰가 열리면 X 아이콘 표시 */
-#experience[data-site-info="open"]
-#infoButton .site-info-close-icon {
+#experience[data-site-info="open"] #infoButton .site-info-close-icon {
   display: block;
 
   width: 21px;
-  height: 21px;
+  height: 20px;
 
+  fill: none;
   stroke: #fff;
   stroke-width: 2;
-}
+  stroke-linecap: round;
 
+  flex-shrink: 0;
+}
 
 /* X 버튼은 검정 배경 / 흰색 아이콘 */
 #experience[data-site-info="open"] #infoButton {
   background: #000;
   color: #fff;
-}
 
+  padding: 8px 13.5px;
+}
 
 #experience[data-site-info="open"] #infoButton:hover {
   background: #333;
   color: #fff;
 }
 
-
 /* 흰색 배경에서 키보드 포커스가 보이도록 */
 #experience[data-site-info="open"] .topbar :focus-visible,
 .site-info :focus-visible {
   outline-color: #000;
 }
-
 
 /* ==========================================================================
    15. 웹사이트 정보뷰 반응형
@@ -1217,7 +1231,6 @@ html[lang="ko"] .site-info-listen strong {
     gap: 16px;
   }
 }
-
 
 /* 모바일 */
 @media (max-width: 640px) {
