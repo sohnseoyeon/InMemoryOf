@@ -29,6 +29,7 @@ const ui = Object.fromEntries(
     "audioStatus",
     "retryAudio",
     "infoButton",
+    "siteInfo",
     "benchInfoButton",
     "benchInfoPanel",
     "languageButton",
@@ -288,6 +289,7 @@ function startAudio() {
 }
 
 function unlockAudio(e) {
+  if (!ui.siteInfo.hidden) return;
   if (!current || seated || !firstInteraction) return;
 
   if (e.target.closest?.("button, a, input")) return;
@@ -462,6 +464,41 @@ function toggleBenchInfo(open = ui.benchInfoPanel.hidden) {
 }
 
 // ============================================================================
+// 웹사이트 전체 화면 정보뷰
+// ============================================================================
+
+function toggleSiteInfo(open = ui.siteInfo.hidden) {
+  // 볼륨 팝업 닫기
+  toggleVolume(false);
+
+  // 정보뷰 표시 여부
+  ui.siteInfo.hidden = !open;
+
+  // CSS에서 사용할 화면 상태
+  ui.experience.dataset.siteInfo = open ? "open" : "closed";
+
+  // 버튼 접근성 상태
+  ui.infoButton.setAttribute("aria-expanded", String(open));
+
+  // 정보뷰가 열려 있는 동안 뒤쪽 벤치 화면 조작 방지
+  for (const el of ui.experience.children) {
+    if (el === ui.siteInfo || el.matches(".topbar")) continue;
+    el.inert = open;
+  }
+
+  if (open) {
+    // 정보뷰를 열 때 항상 본문 처음부터 표시
+    ui.siteInfo.querySelector(".site-info-scroll").scrollTop = 0;
+  } else {
+    // 닫은 후 정보 버튼으로 포커스 복귀
+    ui.infoButton.focus({ preventScroll: true });
+  }
+
+  // 현재 언어에 맞춰 접근성 문구 및 텍스트 변경
+  updateLanguage();
+}
+
+// ============================================================================
 // 언어 설정 — 한국어 / 영어 전환
 // ============================================================================
 
@@ -476,7 +513,7 @@ function updateLanguage() {
     el.textContent = el.dataset[currentLanguage];
   });
 
-  // 언어 전환 버튼 표시 변경
+  // 한영 전환 버튼
   const languageButton = ui.languageButton;
 
   languageButton.textContent =
@@ -484,7 +521,19 @@ function updateLanguage() {
 
   languageButton.setAttribute(
     "aria-label",
-    currentLanguage === "en" ? "Switch to Korean" : "영어로 전환"
+    currentLanguage === "en"
+      ? "Switch to Korean"
+      : "영어로 전환"
+  );
+
+  // 웹사이트 정보 버튼의 접근성 문구
+  const siteInfoOpen = !ui.siteInfo.hidden;
+
+  ui.infoButton.setAttribute(
+    "aria-label",
+    currentLanguage === "en"
+      ? (siteInfoOpen ? "Close information" : "About this project")
+      : (siteInfoOpen ? "정보 닫기" : "프로젝트 소개")
   );
 }
 
@@ -511,19 +560,35 @@ ui.retryAudio.addEventListener("click", () => {
 // 벤치 정보 버튼 클릭 이벤트
 ui.benchInfoButton.addEventListener("click", () => toggleBenchInfo());
 
-// 우측 상단 infoButton은 추후 웹사이트 자체 정보에 연결.
+// 웹사이트 전체 화면 정보뷰 열기 / 닫기
+ui.infoButton.addEventListener("click", () => {
+  toggleSiteInfo();
+});
 
 // 볼륨 패널 바깥 클릭 / Escape
 document.addEventListener("pointerdown", (e) => {
   if (!e.target.closest(".volume-wrap")) toggleVolume(false);
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
+  if (e.key !== "Escape") return;
+
+  // 1. 볼륨 팝업이 열려 있으면 먼저 닫기
+  if (!ui.volumePanel.hidden) {
     toggleVolume(false);
-    if (!ui.benchInfoPanel.hidden) {
-      toggleBenchInfo(false);
-      ui.benchInfoButton.focus({ preventScroll: true });
-    }
+    ui.volumeButton.focus({ preventScroll: true });
+    return;
+  }
+
+  // 2. 웹사이트 정보뷰 닫기
+  if (!ui.siteInfo.hidden) {
+    toggleSiteInfo(false);
+    return;
+  }
+
+  // 3. 벤치 정보 패널 닫기
+  if (!ui.benchInfoPanel.hidden) {
+    toggleBenchInfo(false);
+    ui.benchInfoButton.focus({ preventScroll: true });
   }
 });
 

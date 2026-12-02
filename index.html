@@ -81,17 +81,219 @@
             EN
           </button>
           <!-- 현재 벤치 정보 버튼 — 웹사이트 정보 버튼과 분리할 때 이곳 수정 -->
+          <!-- 웹사이트 정보 열기 / 닫기 -->
           <button
             id="infoButton"
             class="icon-button"
             type="button"
-            aria-label="Bench information"
-            aria-haspopup="dialog"
+            aria-label="About this project"
+            aria-expanded="false"
+            aria-controls="siteInfo"
           >
-            <span class="sf-symbol" aria-hidden="true">􀅳</span>
+            <span class="sf-symbol site-info-open-icon" aria-hidden="true"
+              >􀅳</span
+            >
+
+            <span class="site-info-close-icon" aria-hidden="true">􀆄</span>
           </button>
         </div>
       </header>
+      <!-- 04-1. 웹사이트 전체 화면 정보뷰 -->
+      <section
+        id="siteInfo"
+        class="site-info"
+        aria-labelledby="siteInfoTitle"
+        hidden
+      >
+        <!-- 본문 스크롤 영역 -->
+        <div class="site-info-scroll" tabindex="0">
+          <div class="site-info-content">
+            <!-- 프로젝트 소개 -->
+            <section class="site-info-intro">
+              <h1 id="siteInfoTitle">In Memory Of</h1>
+
+              <div class="site-info-copy">
+                <p
+                  data-en="In parks and along streets, there are benches dedicated to people who are no longer here. Small plaques carry their names and a few words meant to last."
+                  data-ko="공원이나 길가에는 누군가를 기억하기 위해 놓인 벤치들이 있습니다. 작은 명패에는 이름과 함께 오래 남기고 싶은 말이 새겨져 있습니다."
+                >
+                  In parks and along streets, there are benches dedicated to
+                  people who are no longer here. Small plaques carry their names
+                  and a few words meant to last.
+                </p>
+
+                <p
+                  data-en="Around these benches, everyday life goes on. People pass by, stop for a rest, and talk about ordinary things."
+                  data-ko="그 곁에서는 오늘도 사람들이 오가고, 잠시 쉬어 가거나 별것 아닌 이야기를 나눕니다."
+                >
+                  Around these benches, everyday life goes on. People pass by,
+                  stop for a rest, and talk about ordinary things.
+                </p>
+
+                <p>
+                  <strong>In Memory Of</strong
+                  ><span
+                    data-en=" is an interactive sound project that brings together memorial inscriptions, field recordings, and fragments of everyday conversation."
+                    data-ko="는 추모 벤치에 남겨진 문구와 그 주변의 소리, 평범한 일상의 대화를 함께 듣는 웹 기반 사운드 프로젝트입니다."
+                  >
+                    is an interactive sound project that brings together
+                    memorial inscriptions, field recordings, and fragments of
+                    everyday conversation.</span
+                  >
+                </p>
+
+                <p
+                  data-en="Some words are made to last. Others fade as soon as they're spoken. Here, the two can be heard side by side."
+                  data-ko="오래도록 남기고 싶은 말과 금세 잊히는 말. 서로 다른 두 목소리를 한자리에서 들어봅니다."
+                >
+                  Some words are made to last. Others fade as soon as they're
+                  spoken. Here, the two can be heard side by side.
+                </p>
+              </div>
+            </section>
+
+            <!-- 감상 방법 -->
+            <section class="site-info-listen">
+              <h2>How to Listen</h2>
+
+              <div class="site-info-copy">
+                <p>
+                  <span
+                    data-en="Put on your headphones and select "
+                    data-ko="이어폰을 끼고 "
+                    >Put on your headphones and select </span
+                  ><strong data-en="Take a Seat" data-ko="벤치에 앉기"
+                    >Take a Seat</strong
+                  ><span data-en="." data-ko="를 눌러보세요.">.</span>
+                </p>
+
+                <p
+                  data-en="You'll be taken to a randomly selected memorial bench."
+                  data-ko="무작위로 하나의 추모 벤치가 나타납니다."
+                >
+                  You'll be taken to a randomly selected memorial bench.
+                </p>
+              </div>
+
+              <!-- 세 가지 소리 -->
+              <div class="site-info-sounds">
+                <!-- 왼쪽: 추모명패 -->
+                <div class="site-info-sound">
+                  <span class="sf-symbol" aria-hidden="true">􂭅</span>
+
+                  <p
+                    data-en="A voice reading the words engraved on the bench"
+                    data-ko="벤치에 새겨진 문구를 읽는 목소리"
+                  >
+                    A voice reading the words engraved on the bench
+                  </p>
+                </div>
+
+                <!-- 가운데: 환경음 -->
+                <div class="site-info-sound">
+                  <span class="sf-symbol" aria-hidden="true">􀺹</span>
+
+                  <p
+                    data-en="Field recordings from the bench's surrounding area"
+                    data-ko="벤치 주변 공간에서 녹음된 환경음"
+                  >
+                    Field recordings from the bench's surrounding area
+                  </p>
+                </div>
+
+                <!-- 오른쪽: 일상 대화 -->
+                <div class="site-info-sound">
+                  <span class="sf-symbol" aria-hidden="true">􂭄</span>
+
+                  <p
+                    data-en="Fragments of ordinary, everyday conversation"
+                    data-ko="일상의 짧고 평범한 대화"
+                  >
+                    Fragments of ordinary, everyday conversation
+                  </p>
+                </div>
+              </div>
+
+              <p
+                class="site-info-stay"
+                data-en="Stay for a while, or move on to another bench whenever you like."
+                data-ko="잠시 머물러도 좋고, 언제든 다른 벤치로 이동해도 좋습니다."
+              >
+                Stay for a while, or move on to another bench whenever you like.
+              </p>
+            </section>
+
+            <!-- 출처 및 크레딧 -->
+            <section class="site-info-credit">
+              <h2>
+                Source &amp; Credit
+              </h2>
+
+              <div class="site-info-copy">
+                <p>
+                  <span
+                    data-en="Bench photographs and inscriptions are sourced from "
+                    data-ko="벤치 사진과 추모명패 문구는 "
+                    >Bench photographs and inscriptions are sourced from </span
+                  ><a
+                    href="https://openbenches.org/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >OpenBenches</a
+                  ><span data-en="." data-ko="에서 가져왔습니다.">.</span>
+                </p>
+
+                <p>
+                  <span
+                    data-en="Field recordings are collected from "
+                    data-ko="현장음은 "
+                    >Field recordings are collected from </span
+                  ><a
+                    href="https://freesound.org/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Freesound</a
+                  ><span
+                    data-en=" and other public sound archives. Some were recorded in the same park or nearby area rather than at the exact bench location."
+                    data-ko="를 비롯한 공개 사운드 아카이브에서 수집했습니다. 각 장소의 현장감을 살리기 위해 벤치 바로 옆이나 인근 지역에서 녹음된 소리를 찾아 활용했습니다."
+                  >
+                    and other public sound archives. Some were recorded in the
+                    same park or nearby area rather than at the exact bench
+                    location.</span
+                  >
+                </p>
+
+                <p
+                  data-en="Everyday conversations are drawn from real-life speech or composed for this project. They do not represent conversations that necessarily took place at the benches."
+                  data-ko="일상 대화는 실제 대화를 참고하거나 이 프로젝트를 위해 새롭게 구성한 것으로, 해당 벤치에서 실제로 오간 대화는 아닙니다."
+                >
+                  Everyday conversations are drawn from real-life speech or
+                  composed for this project. They do not represent conversations
+                  that necessarily took place at the benches.
+                </p>
+
+                <p
+                  data-en="Individual recording sources, artists, and licenses are credited on each bench page."
+                  data-ko="각 벤치에 사용된 소리의 출처와 녹음자, 라이선스는 개별 페이지에서 확인할 수 있습니다."
+                >
+                  Individual recording sources, artists, and licenses are
+                  credited on each bench page.
+                </p>
+              </div>
+            </section>
+
+            <!-- 제작자 -->
+            <div class="site-info-producer">
+              <a
+                    href="https://www.instagram.com/nhosnoeyoes_/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-en="Produced by Seoyeon Sohn" data-ko="제작 손서연">Produced by Seoyeon Sohn</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- 05. 이미지 파일 누락 안내 -->
       <div class="center-note" id="missingImage" hidden>
         Photograph not available<br />
@@ -146,7 +348,7 @@
               </div>
 
               <div class="bench-info-item">
-                <h3 data-en="Background Sound Source" data-ko="배경 음향 출처">
+                <h3 data-en="Background Sound Source" data-ko="환경음 출처">
                   Background Sound Source
                 </h3>
                 <p id="ambienceSource"></p>
@@ -173,7 +375,9 @@
           aria-expanded="false"
           aria-controls="benchInfoPanel"
         >
-          <p class="show-bench" data-en="Show Bench" data-ko="벤치 정보 보기">Show Bench</p>
+          <p class="show-bench" data-en="Show Bench" data-ko="벤치 정보 보기">
+            Show Bench
+          </p>
           <span class="sf-symbol-info" aria-hidden="true">􃝢</span>
         </button>
 
@@ -193,7 +397,7 @@
             id="seatButton"
             type="button"
             data-en="Take a Seat"
-            data-ko="자리에 앉기"
+            data-ko="벤치에 앉기"
           >
             Take a Seat
           </button>

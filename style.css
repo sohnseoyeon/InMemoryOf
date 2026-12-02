@@ -24,11 +24,21 @@
   --footer-gap: clamp(10px, 1.1806vw, 17px);
   --mix-row-height: 35px;
   --mix-track-height: 5px;
-  --mix-thumb-size: 19px;
+  --mix-thumb-size: 36px;
 
   /* 전체 인터페이스 공통 여백 */
 --side-edge: clamp(16px, 2.9861vw, 43px);
 --header-top: clamp(16px, 2.7778vw, 40px);
+
+/* 웹사이트 정보뷰 헤더 */
+--site-info-header-bottom: 16px;
+
+--site-info-header-height: calc(
+  var(--top-edge) +
+  env(safe-area-inset-top) +
+  40px +
+  var(--site-info-header-bottom)
+);
 
 /* 헤더 및 푸터 좌우 여백 통일 */
 --top-edge: var(--side-edge);
@@ -634,7 +644,7 @@ html[lang="ko"] .bench-actions button {
   box-sizing: border-box;
   width: var(--mix-thumb-size);
   height: var(--mix-thumb-size);
-  border: var(--button-border);
+  border: 5px solid #000;
   border-radius: 50%;
   background: #fff;
   /* 막대와 손잡이 중심이 정확히 일치하도록 자동 계산 */
@@ -945,4 +955,291 @@ left: 0;
   .bench-info-col {
     gap: 24px;
   }
+}
+
+/* ==========================================================================
+   13. 웹사이트 전체 화면 정보뷰
+========================================================================== */
+
+/* 전체 화면을 덮는 흰색 레이어 */
+.site-info {
+  position: fixed;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  background: #fff;
+  color: #000;
+  color-scheme: light;
+
+  z-index: 30;
+
+  /* 고정된 헤더 높이만큼 본문 영역 확보 */
+  padding-top: var(--site-info-header-height);
+
+  overflow: hidden;
+
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: var(--weight-body);
+  line-height: 1.6;
+  text-align: center;
+}
+
+
+/* 실제 스크롤이 발생하는 영역 */
+.site-info-scroll {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+
+/* 정보뷰 콘텐츠 전체 배치 */
+.site-info-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  width: 100%;
+  min-height: 100%;
+
+  padding:
+    clamp(24px, 3.4vw, 49px)
+    calc(var(--side-edge) + env(safe-area-inset-right))
+    calc(clamp(48px, 9vw, 100px) + env(safe-area-inset-bottom))
+    calc(var(--side-edge) + env(safe-area-inset-left));
+
+  /* 각 섹션 사이의 최소 간격 */
+    gap: 140px;
+}
+
+
+/* 기본 여백 초기화 */
+.site-info h1,
+.site-info h2,
+.site-info p {
+  margin: 0;
+}
+
+
+/* 프로젝트 제목 */
+.site-info h1 {
+  font-size: clamp(36px, 4.1667vw, 60px);
+  font-weight: 700;
+  line-height: 1.15;
+
+  margin-bottom: clamp(24px, 2.5vw, 36px);
+}
+
+
+/* 섹션 제목 */
+.site-info h2 {
+  font-size: clamp(24px, 2.2222vw, 32px);
+  font-weight: 600;
+  line-height: 1.2;
+
+  margin-bottom: clamp(16px, 1.6667vw, 24px);
+}
+
+
+/* 본문 */
+.site-info-copy {
+  font-size: clamp(14px, 1.1112vw, 16px);
+  line-height: 1.6;
+  font-weight: var(--weight-body);
+}
+
+
+html[lang="ko"] .site-info-copy p {
+  font-weight: 400;
+}
+
+.site-info strong {
+  font-weight: 600;
+}
+
+html[lang="ko"] .site-info-listen strong {
+  font-weight: 800;
+}
+
+/* 세 가지 소리 — 동일한 너비의 3열 구조 */
+.site-info-sounds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  align-items: start;
+
+  gap: 24px;
+
+  margin-top: clamp(20px, 2.0834vw, 30px);
+  margin-bottom: clamp(24px, 3.125vw, 45px);
+}
+
+
+/* 개별 소리 설명 */
+.site-info-sound {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  min-width: 0;
+  gap: 10px;
+
+  font-size: clamp(14px, 1.1112vw, 16px);
+}
+
+
+/* 이어폰 및 헤드폰 아이콘 */
+.site-info-sound svg {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+
+/* 감상 방법 마지막 문장 */
+.site-info-stay {
+  font-size: clamp(14px, 1.1112vw, 16px);
+}
+
+
+/* 출처 링크 */
+.site-info a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+
+/* 제작자 */
+.site-info-producer {
+  font-size: clamp(14px, 1.1112vw, 16px);
+  font-weight: 400;
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+
+/* ==========================================================================
+   14. 정보뷰가 열렸을 때의 고정 헤더
+========================================================================== */
+
+/* 헤더를 화면 상단에 고정 */
+#experience[data-site-info="open"] .topbar {
+  position: fixed;
+
+  top: 0;
+  left: 0;
+  right: 0;
+
+  z-index: 31;
+
+  background: #fff;
+  color: #000;
+  color-scheme: light;
+
+  padding-bottom: var(--site-info-header-bottom);
+}
+
+
+/* 랜덤 벤치 버튼 숨김 */
+#experience[data-site-info="open"] #randomButton {
+  display: none;
+}
+
+
+/* 기본 상태에서는 X 아이콘 숨김 */
+#infoButton .site-info-close-icon {
+  display: none;
+}
+
+
+/* 정보뷰가 열리면 기존 info 아이콘 숨김 */
+#experience[data-site-info="open"]
+#infoButton .site-info-open-icon {
+  display: none;
+}
+
+
+/* 정보뷰가 열리면 X 아이콘 표시 */
+#experience[data-site-info="open"]
+#infoButton .site-info-close-icon {
+  display: block;
+
+  width: 21px;
+  height: 21px;
+
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+
+/* X 버튼은 검정 배경 / 흰색 아이콘 */
+#experience[data-site-info="open"] #infoButton {
+  background: #000;
+  color: #fff;
+}
+
+
+#experience[data-site-info="open"] #infoButton:hover {
+  background: #333;
+  color: #fff;
+}
+
+
+/* 흰색 배경에서 키보드 포커스가 보이도록 */
+#experience[data-site-info="open"] .topbar :focus-visible,
+.site-info :focus-visible {
+  outline-color: #000;
+}
+
+
+/* ==========================================================================
+   15. 웹사이트 정보뷰 반응형
+========================================================================== */
+
+/* 태블릿 */
+@media (max-width: 900px) {
+  .site-info-content {
+    gap: 163px;
+  }
+
+  .site-info-sounds {
+    gap: 16px;
+  }
+}
+
+
+/* 모바일 */
+@media (max-width: 640px) {
+  .site-info-content {
+    padding-top: 24px;
+    padding-bottom: calc(60px + env(safe-area-inset-bottom));
+
+    gap: 60px;
+  }
+
+  .site-info-sounds {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .site-info-copy p + p {
+    margin-top: 8px;
+  }
+}
+
+/* 텍스트 드래그 시 선택 영역 색상 */
+::selection {
+  background-color: #000;
+  color: #fff;
 }
