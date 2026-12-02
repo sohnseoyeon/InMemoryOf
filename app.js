@@ -30,17 +30,8 @@ const ui = Object.fromEntries(
     "retryAudio",
     "infoButton",
     "benchInfoButton",
-    "benchInfoPanel", 
-    "infoDialog",
-    "closeInfo",
-    "infoTitle",
-    "infoStatus",
-    "address",
-    "coordinates",
-    "inscription",
-    "benchSource",
-    "soundSources",
-    "imageCredits",
+    "benchInfoPanel",
+    "languageButton",
   ].map((id) => [id, $(id)]),
 );
 const roles = ["plaque", "conversation", "ambience"];
@@ -105,6 +96,7 @@ function showImageStatus() {
 // ============================================================================
 
 function selectBench(bench) {
+  toggleBenchInfo(false);
   generation++;
   stopTracks();
   current = bench;
@@ -122,7 +114,6 @@ function selectBench(bench) {
   setImage(ui.viewImage, bench.images[2], "view", generation);
   showImageStatus();
   startAudio();
-  if (ui.infoDialog.open) showInfo();
 }
 
 function takeSeat() {
@@ -137,6 +128,7 @@ function takeSeat() {
   startAudio();
 }
 function leaveSeat() {
+  toggleBenchInfo(false);
   seated = false;
 
   // 명패와 대화만 정지하고 ambience는 끊지 않음.
@@ -337,58 +329,56 @@ function toggleVolume(force) {
 
 const validText = (value) =>
   typeof value === "string" && value.trim() ? value.trim() : null;
-function safeLink(container, label, url) {
+// 패널 내부에서만 정보 항목을 찾음. 기존 dialog와 분리.
+const infoField = (id) => ui.benchInfoPanel.querySelector(`#${id}`);
+
+function setInfoText(id, text) {
+  const el = infoField(id);
+  if (el) el.textContent = text;
+}
+
+// 실제 출처 URL만 링크로 표시. 값이 없으면 안내 문구를 표시.
+function renderSource(id, url) {
+  const el = infoField(id);
+  if (!el) return;
+  const missing = "Source not entered";
+  el.textContent = missing;
+  if (el.tagName === "A") el.removeAttribute("href");
   try {
     const parsed = new URL(url);
-    if (!["http:", "https:"].includes(parsed.protocol)) return false;
-    const a = document.createElement("a");
-    a.href = parsed.href;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.textContent = label + " ↗";
-    container.append(a);
-    return true;
+    if (!["http:", "https:"].includes(parsed.protocol)) return;
+    const link = el.tagName === "A" ? el : document.createElement("a");
+    link.href = parsed.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = url;
+    if (link !== el) el.replaceChildren(link);
   } catch {
-    return false;
+    if (el.tagName === "A") el.removeAttribute("href");
   }
 }
-function renderInfo(bench, remote, status) {
+
+// 로컬 데이터 우선, 없는 항목은 OpenBenches API로 보완.
+function renderInfo(bench, remote, status = "") {
   const data = remote || {};
-  ui.infoTitle.textContent = `Memorial bench ${bench.id}`;
-  ui.infoStatus.textContent = status;
-  ui.address.textContent =
-    validText(bench.address) ||
-    data.address ||
-    "Address not available. See the source page.";
-  const lat = bench.latitude ?? data.latitude,
-    lon = bench.longitude ?? data.longitude;
-  ui.coordinates.textContent =
-    Number.isFinite(lat) && Number.isFinite(lon)
-      ? `${lat.toFixed(6)} / ${lon.toFixed(6)}`
-      : "Coordinates not available";
-  ui.inscription.textContent =
-    validText(bench.inscription) ||
-    data.inscription ||
-    "Inscription not available";
-  ui.benchSource.href = bench.benchSource;
-  ui.soundSources.replaceChildren();
-  const labels = {
-    plaque: "Plaque narration",
-    conversation: "Everyday conversation",
-    ambience: "Ambient sound",
-  };
-  for (const role of roles) {
-    if (!safeLink(ui.soundSources, labels[role], bench.soundSources[role])) {
-      const span = document.createElement("span");
-      span.textContent = `${labels[role]} — source not entered`;
-      ui.soundSources.append(span);
-    }
-  }
-  ui.imageCredits.textContent =
-    validText(bench.imageCredits) ||
-    data.credits ||
-    "Image creator and licence not verified. Check the source page before publication.";
+  const unavailable = "Not available";
+  setInfoText("benchInfoTitle", `Memorial bench ${bench.id}`);
+  setInfoText("infoStatus", status);
+  setInfoText("address", validText(bench.address) || data.address || unavailable);
+  const lat = bench.latitude ?? data.latitude;
+  const lon = bench.longitude ?? data.longitude;
+  setInfoText("coordinates", Number.isFinite(lat) && Number.isFinite(lon)
+    ? `${lat.toFixed(6)}, ${lon.toFixed(6)}` : unavailable);
+  setInfoText("inscription", validText(bench.inscription) || data.inscription || unavailable);
+
+  renderSource("benchSource", bench.benchSource);
+  renderSource("ambienceSource", bench.soundSources?.ambience);
+  renderSource("conversationSource", bench.soundSources?.conversation);
+  // 선택 항목: HTML에 추가하면 명패 음원 출처와 사진 크레딧도 표시.
+  renderSource("plaqueSource", bench.soundSources?.plaque);
+  setInfoText("imageCredits", validText(bench.imageCredits) || data.credits || unavailable);
 }
+
 async function getMetadata(id) {
   if (metadataCache.has(id)) return metadataCache.get(id);
   const ctrl = new AbortController();
@@ -430,27 +420,45 @@ async function getMetadata(id) {
   }
 }
 async function showInfo() {
-  const bench = current,
-    token = generation;
-  renderInfo(bench, null, "Looking up OpenBenches information…");
+  if (!current || ui.benchInfoPanel.hidden) return;
+  const bench = current;
+  const token = generation;
+  const isActive = () => token === generation && !ui.benchInfoPanel.hidden;
+  // 패널을 먼저 열고 로컬 정보를 바로 표시. API 응답을 기다리지 않음.
+  renderInfo(bench, metadataCache.get(bench.id), "");
   try {
     const data = await getMetadata(bench.id);
-    if (token === generation && ui.infoDialog.open)
-      renderInfo(
-        bench,
-        data,
-        data.address || bench.address
-          ? ""
-          : "OpenBenches does not provide an address in this response. Add the verified address in benches.js.",
-      );
-  } catch {
-    if (token === generation && ui.infoDialog.open)
-      renderInfo(
-        bench,
-        null,
-        "Online lookup unavailable. Open the source link or enter verified details in benches.js.",
-      );
+    if (isActive()) renderInfo(bench, data);
+  } catch (error) {
+    if (isActive()) {
+      console.warn("OpenBenches information unavailable:", bench.id, error);
+      renderInfo(bench, null);
+    }
   }
+}
+
+// 패널 열기 / 닫기. 재생 중인 오디오는 변경하지 않음.
+function toggleBenchInfo(open = ui.benchInfoPanel.hidden) {
+  if (open) toggleVolume(false);
+  ui.benchInfoPanel.hidden = !open;
+  ui.benchInfoButton.setAttribute("aria-expanded", String(open));
+  const label = ui.benchInfoButton.querySelector("[data-en][data-ko]");
+  if (label) {
+    label.dataset.en = open ? "Hide Bench" : "Show Bench";
+    label.dataset.ko = open ? "벤치 정보 닫기" : "벤치 정보 보기";
+    label.textContent = label.dataset[currentLanguage];
+  } else {
+    // 텍스트 span이 없는 경우에도 아이콘을 삭제하지 않고 문구 변경.
+    const textNode = Array.from(ui.benchInfoButton.childNodes).find(
+      (node) => node.nodeType === 3 && node.textContent.trim(),
+    );
+    const text = currentLanguage === "ko"
+      ? (open ? "벤치 정보 닫기" : "벤치 정보 보기")
+      : (open ? "Hide Bench" : "Show Bench");
+    if (textNode) textNode.textContent = text + " ";
+    else ui.benchInfoButton.prepend(document.createTextNode(text + " "));
+  }
+  if (open) void showInfo();
 }
 
 // ============================================================================
@@ -469,7 +477,7 @@ function updateLanguage() {
   });
 
   // 언어 전환 버튼 표시 변경
-  const languageButton = document.getElementById("languageButton");
+  const languageButton = ui.languageButton;
 
   languageButton.textContent =
     currentLanguage === "en" ? "EN" : "한";
@@ -500,56 +508,30 @@ ui.retryAudio.addEventListener("click", () => {
   startAudio();
 });
 
-// 벤치 정보 패널 열기 / 닫기
-function toggleBenchInfo(open = ui.benchInfoPanel.hidden) {
-  toggleVolume(false);
-
-  ui.benchInfoPanel.hidden = !open;
-  ui.benchInfoButton.setAttribute("aria-expanded", String(open));
-
-  // 아이콘은 유지하고 버튼 텍스트만 변경
-  const label = ui.benchInfoButton.querySelector("[data-en][data-ko]");
-
-  if (label) {
-    label.dataset.en = open ? "Hide Bench Info" : "Show Bench Info";
-    label.dataset.ko = open ? "벤치 정보 닫기" : "벤치 정보 보기";
-  }
-
-  updateLanguage();
-
-  if (open) void showInfo();
-}
-
 // 벤치 정보 버튼 클릭 이벤트
-ui.benchInfoButton.addEventListener("click", () => {
-  toggleBenchInfo();
-});
+ui.benchInfoButton.addEventListener("click", () => toggleBenchInfo());
 
-ui.closeInfo.addEventListener("click", () => ui.infoDialog.close());
-ui.infoDialog.addEventListener("click", (e) => {
-  if (e.target === ui.infoDialog) {
-    const r = ui.infoDialog.getBoundingClientRect();
-    if (
-      e.clientX < r.left ||
-      e.clientX > r.right ||
-      e.clientY < r.top ||
-      e.clientY > r.bottom
-    )
-      ui.infoDialog.close();
-  }
-});
+// 우측 상단 infoButton은 추후 웹사이트 자체 정보에 연결.
+
 // 볼륨 패널 바깥 클릭 / Escape
 document.addEventListener("pointerdown", (e) => {
   if (!e.target.closest(".volume-wrap")) toggleVolume(false);
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") toggleVolume(false);
+  if (e.key === "Escape") {
+    toggleVolume(false);
+    if (!ui.benchInfoPanel.hidden) {
+      toggleBenchInfo(false);
+      ui.benchInfoButton.focus({ preventScroll: true });
+    }
+  }
 });
 
 window.addEventListener("click", unlockAudio, true);
 
 // 한영 전환
-document.getElementById("languageButton").addEventListener("click", () => {
+// 한영 전환 — 인터페이스 텍스트만 변경
+ui.languageButton.addEventListener("click", () => {
   currentLanguage = currentLanguage === "en" ? "ko" : "en";
   updateLanguage();
 });
@@ -559,4 +541,5 @@ document.getElementById("languageButton").addEventListener("click", () => {
 // ============================================================================
 
 updateMaster();
+updateLanguage();
 nextBench();

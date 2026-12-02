@@ -107,31 +107,35 @@
           hidden
           aria-labelledby="benchInfoTitle"
         >
-          <h2 id="benchInfoTitle" class="bench-info-title">
+          <!-- <h2 id="benchInfoTitle" class="bench-info-title">
             Bench Information
-          </h2>
+          </h2> -->
 
           <div class="bench-info-grid">
             <div class="bench-info-col">
               <div class="bench-info-item">
-                <h3>Address</h3>
+                <h3 data-en="Address" data-ko="주소">Address</h3>
                 <p id="address"></p>
               </div>
 
               <div class="bench-info-item">
-                <h3>Latitude, Longitude</h3>
+                <h3 data-en="Latitude, Longitude" data-ko="위도, 경도">
+                  Latitude, Longitude
+                </h3>
                 <p id="coordinates"></p>
               </div>
 
               <div class="bench-info-item">
-                <h3>Inscription</h3>
+                <h3 data-en="Inscription" data-ko="추모명패 문구">
+                  Inscription
+                </h3>
                 <p id="inscription" class="inscription"></p>
               </div>
             </div>
 
             <div class="bench-info-col">
               <div class="bench-info-item">
-                <h3>Bench Source</h3>
+                <h3 data-en="Bench Source" data-ko="벤치 출처">Bench Source</h3>
                 <p>
                   <a
                     id="benchSource"
@@ -142,12 +146,19 @@
               </div>
 
               <div class="bench-info-item">
-                <h3>Background Sound Source</h3>
+                <h3 data-en="Background Sound Source" data-ko="배경 음향 출처">
+                  Background Sound Source
+                </h3>
                 <p id="ambienceSource"></p>
               </div>
 
               <div class="bench-info-item">
-                <h3>Conversation Sound Source</h3>
+                <h3
+                  data-en="Conversation Sound Source"
+                  data-ko="일상대화 음향 출처"
+                >
+                  Conversation Sound Source
+                </h3>
                 <p id="conversationSource"></p>
               </div>
             </div>
@@ -162,11 +173,14 @@
           aria-expanded="false"
           aria-controls="benchInfoPanel"
         >
-          Show Bench Info
+          <p class="show-bench" data-en="Show Bench" data-ko="벤치 정보 보기">Show Bench</p>
+          <span class="sf-symbol-info" aria-hidden="true">􃝢</span>
         </button>
 
         <button id="standButton" class="stand-button" type="button">
-          Leave this Seat
+          <span data-en="Leave this Seat" data-ko="자리에서 일어나기">
+            Leave this Seat
+          </span>
         </button>
       </div>
 
@@ -219,43 +233,5 @@
         </button>
       </footer>
     </main>
-    <!-- 07. 벤치 정보 패널 — 현재 디자인 유지 -->
-    <dialog id="infoDialog" aria-labelledby="infoTitle">
-      <div class="info-top">
-        <span class="eyebrow">THE PLACE / THE MEMORY</span>
-        <button
-          id="closeInfo"
-          type="button"
-          class="icon-button"
-          aria-label="Close information"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
-        </button>
-      </div>
-      <h1 id="infoTitle">Memorial bench</h1>
-      <p id="infoStatus" class="info-status" role="status"></p>
-      <dl>
-        <dt data-en="Address" data-ko="주소">Address</dt>
-        <dd id="address"></dd>
-        <dt data-en="Latitude, Longitude" data-ko="위도, 경도">
-          Latitude, Longitude
-        </dt>
-        <dd id="coordinates"></dd>
-        <dt data-en="Inscription" data-ko="추모명패 문구">Inscription</dt>
-        <dd id="inscription" class="inscription"></dd>
-        <dt>Bench source</dt>
-        <dd>
-          <a id="benchSource" target="_blank" rel="noopener noreferrer"
-            >OpenBenches ↗</a
-          >
-        </dd>
-        <dt>Sound sources</dt>
-        <dd id="soundSources"></dd>
-        <dt>Image credits</dt>
-        <dd id="imageCredits"></dd>
-      </dl>
-    </dialog>
   </body>
 </html>
