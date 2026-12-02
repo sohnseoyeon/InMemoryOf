@@ -40,7 +40,12 @@
           type="button"
           aria-label="Visit another random bench"
         >
-          <span class="sf-symbol" aria-hidden="true">􀊝</span>
+          <img
+            class="ui-icon"
+            src="assets/icons/shuffle.svg"
+            alt=""
+            aria-hidden="true"
+          />
         </button>
         <div class="tools">
           <!-- 마스터 볼륨 — 세로 슬라이더 -->
@@ -53,8 +58,12 @@
               aria-expanded="false"
               aria-controls="volumePanel"
             >
-              <span class="sf-symbol" aria-hidden="true">􀊧</span>
-              <span class="sf-symbol volume-size" aria-hidden="true">􀊧</span>
+              <img
+                class="ui-icon"
+                src="assets/icons/volume.svg"
+                alt=""
+                aria-hidden="true"
+              />
             </button>
             <div id="volumePanel" class="volume-panel" hidden>
               <output id="volumeValue" for="master">75%</output>
@@ -90,11 +99,19 @@
             aria-expanded="false"
             aria-controls="siteInfo"
           >
-            <span class="sf-symbol site-info-open-icon" aria-hidden="true"
-              >􀅳</span
-            >
+            <img
+              class="ui-icon site-info-open-icon"
+              src="assets/icons/info.svg"
+              alt=""
+              aria-hidden="true"
+            />
 
-            <span class="site-info-close-icon" aria-hidden="true">􀆄</span>
+            <img
+              class="site-info-close-icon"
+              src="assets/icons/close.svg"
+              alt=""
+              aria-hidden="true"
+            />
           </button>
         </div>
       </header>
@@ -179,7 +196,12 @@
               <div class="site-info-sounds">
                 <!-- 왼쪽: 추모명패 -->
                 <div class="site-info-sound">
-                  <span class="sf-symbol" aria-hidden="true">􂭅</span>
+                  <img
+                    class="ui-icon"
+                    src="assets/icons/earbud-left.svg"
+                    alt=""
+                    aria-hidden="true"
+                  />
 
                   <p
                     data-en="A voice reading the words engraved on the bench"
@@ -191,7 +213,12 @@
 
                 <!-- 가운데: 환경음 -->
                 <div class="site-info-sound">
-                  <span class="sf-symbol" aria-hidden="true">􀺹</span>
+                  <img
+                    class="ui-icon"
+                    src="assets/icons/headphones.svg"
+                    alt=""
+                    aria-hidden="true"
+                  />
 
                   <p
                     data-en="Field recordings from the bench's surrounding area"
@@ -203,7 +230,12 @@
 
                 <!-- 오른쪽: 일상 대화 -->
                 <div class="site-info-sound">
-                  <span class="sf-symbol" aria-hidden="true">􂭄</span>
+                  <img
+                    class="ui-icon"
+                    src="assets/icons/earbud-right.svg"
+                    alt=""
+                    aria-hidden="true"
+                  />
 
                   <p
                     data-en="Fragments of ordinary, everyday conversation"
@@ -225,9 +257,7 @@
 
             <!-- 출처 및 크레딧 -->
             <section class="site-info-credit">
-              <h2>
-                Source &amp; Credit
-              </h2>
+              <h2>Source &amp; Credit</h2>
 
               <div class="site-info-copy">
                 <p>
@@ -285,10 +315,13 @@
             <!-- 제작자 -->
             <div class="site-info-producer">
               <a
-                    href="https://www.instagram.com/nhosnoeyoes_/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-en="Produced by Seoyeon Sohn" data-ko="제작 손서연">Produced by Seoyeon Sohn</a>
+                href="https://www.instagram.com/nhosnoeyoes_/"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-en="Produced by Seoyeon Sohn"
+                data-ko="제작 손서연"
+                >Produced by Seoyeon Sohn</a
+              >
             </div>
           </div>
         </div>
@@ -378,7 +411,12 @@
           <p class="show-bench" data-en="Show Bench" data-ko="벤치 정보 보기">
             Show Bench
           </p>
-          <span class="sf-symbol-info" aria-hidden="true">􃝢</span>
+          <img
+            class="sf-symbol-info"
+            src="assets/icons/bench-info.svg"
+            alt=""
+            aria-hidden="true"
+          />
         </button>
 
         <button id="standButton" class="stand-button" type="button">
