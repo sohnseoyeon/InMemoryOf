@@ -44,7 +44,6 @@
   --footer-left: var(--side-edge);
 
   font-family: var(--font-ui);
-  background: #171b18;
   color: var(--ink);
 
   /* 언어별 본문 서체 굵기 */
