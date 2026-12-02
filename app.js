@@ -1,4 +1,9 @@
 "use strict";
+
+// ============================================================================
+// 01. HTML 요소 연결 및 앱 상태
+// ============================================================================
+
 const $ = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
   [
@@ -24,28 +29,28 @@ const ui = Object.fromEntries(
     "audioStatus",
     "retryAudio",
     "infoButton",
-    "infoDialog",
-    "closeInfo",
-    "infoTitle",
-    "infoStatus",
-    "address",
-    "coordinates",
-    "inscription",
-    "benchSource",
-    "soundSources",
-    "imageCredits",
+    "siteInfo",
+    "benchInfoButton",
+    "benchInfoPanel",
+    "languageButton",
   ].map((id) => [id, $(id)]),
 );
 const roles = ["plaque", "conversation", "ambience"];
-let current,
-  seated = false,
-  generation = 0,
-  imageState = {},
-  deck = [],
-  graph = null,
-  tracks = {},
-  lastVolume = 75;
+let current; // 현재 벤치 데이터
+let seated = false; // 앉기 전 / 후 상태
+let generation = 0; // 벤치를 바꿨을 때 이전 비동기 응답 무시
+let imageState = {}; // 사진별 로딩 상태
+let deck = []; // 중복 없는 랜덤 방문 순서
+let graph = null; // Web Audio 공통 연결 구조
+let tracks = {}; // 현재 재생 중인 오디오 트랙
+let lastVolume = 75; // 음소거 전 마지막 볼륨
+let firstInteraction = true; // 첫 배경 클릭에서 자동재생 재시도
 const metadataCache = new Map();
+
+// ============================================================================
+// 02. 랜덤 벤치 선택
+// ============================================================================
+
 function refillDeck() {
   deck = BENCHES.slice();
   for (let i = deck.length - 1; i > 0; i--) {
@@ -59,6 +64,11 @@ function nextBench() {
   if (!deck.length) refillDeck();
   selectBench(deck.shift());
 }
+
+// ============================================================================
+// 03. 사진 로딩 및 누락 안내
+// ============================================================================
+
 function setImage(el, path, key, token) {
   el.removeAttribute("src");
   imageState[key] = "loading";
@@ -81,7 +91,13 @@ function showImageStatus() {
   const missing = active.filter((k) => imageState[k] === "missing");
   ui.missingImage.hidden = missing.length !== active.length;
 }
+
+// ============================================================================
+// 04. 화면 상태 전환 — 벤치 선택 / 앉기 / 일어서기
+// ============================================================================
+
 function selectBench(bench) {
+  toggleBenchInfo(false);
   generation++;
   stopTracks();
   current = bench;
@@ -99,12 +115,45 @@ function selectBench(bench) {
   setImage(ui.viewImage, bench.images[2], "view", generation);
   showImageStatus();
   startAudio();
-  if (ui.infoDialog.open) showInfo();
 }
+
+function takeSeat() {
+  if (seated) return;
+  seated = true;
+  ui.mix.value = 50;
+  updateMix();
+  ui.experience.dataset.state = "seated";
+  ui.arrivalControls.hidden = true;
+  ui.seatedControls.hidden = false;
+  showImageStatus();
+  startAudio();
+}
+function leaveSeat() {
+  toggleBenchInfo(false);
+  seated = false;
+
+  // 명패와 대화만 정지하고 ambience는 끊지 않음.
+  stopTracks(["plaque", "conversation"]);
+
+  // 기존 화면 전환 기능 유지
+  ui.experience.dataset.state = "arrival";
+  ui.arrivalControls.hidden = false;
+  ui.seatedControls.hidden = true;
+  ui.mix.value = 50;
+  updateMix();
+  setStatus("");
+  showImageStatus();
+  ui.seatButton.focus({ preventScroll: true });
+}
+
+// ============================================================================
+// 05. 믹스 슬라이더 — 이미지 디졸브 + 좌우 오디오 비율
+// ============================================================================
+
 function updateMix() {
   const t = Number(ui.mix.value) / 100;
-  // Opaque lower layer + upper alpha gives exactly (1-t)*plaque + t*view.
-  // Two semi-transparent stacked layers would instead leak the background.
+  // 풍경은 불투명하게 유지하고 명패의 투명도만 바꿔 선형 디졸브.
+  // 두 레이어를 동시에 투명하게 만들면 배경이 비쳐 보임.
   ui.plaqueImage.style.opacity = String(1 - t);
   ui.viewImage.style.opacity = "1";
   ui.plaquePercent.textContent = `${100 - Number(ui.mix.value)}%`;
@@ -112,6 +161,11 @@ function updateMix() {
   if (tracks.plaque) smooth(tracks.plaque.gain.gain, 1 - t);
   if (tracks.conversation) smooth(tracks.conversation.gain.gain, t);
 }
+
+// ============================================================================
+// 06. Web Audio — 연결 / 재생 / 정지 / 오류 안내
+// ============================================================================
+
 function smooth(param, value) {
   const now = graph.ctx.currentTime;
   param.cancelScheduledValues(now);
@@ -124,7 +178,7 @@ function createGraph() {
   const ctx = new AudioCtx();
   const master = ctx.createGain();
   master.gain.value = Number(ui.master.value) / 100;
-  // Prevent clipping when all three signals add together, without altering the balance values.
+  // 세 트랙이 합쳐질 때 클리핑을 줄이기 위한 고정 헤드룸.
   const headroom = ctx.createGain();
   headroom.gain.value = 0.55;
   master.connect(headroom).connect(ctx.destination);
@@ -137,7 +191,7 @@ function makeTrack(role, path) {
   el.preload = "auto";
   el.loop = true;
   const source = ctx.createMediaElementSource(el);
-  // Downmix each source to mono so that hard left / right are reliable even for stereo files.
+  // 스테레오 원본도 모노로 변환하여 좌/우 채널을 정확히 분리.
   const gain = ctx.createGain();
   gain.channelCount = 1;
   gain.channelCountMode = "explicit";
@@ -149,7 +203,7 @@ function makeTrack(role, path) {
       ? 1 - Number(ui.mix.value) / 100
       : role === "conversation"
         ? Number(ui.mix.value) / 100
-        : 1;
+        : 0.25;
   source.connect(gain).connect(pan).connect(master);
   const track = { el, source, gain, pan, error: false, blocked: false };
   el.addEventListener("error", () => {
@@ -160,10 +214,14 @@ function makeTrack(role, path) {
   el.src = path;
   return track;
 }
-function stopTracks() {
-  const old = tracks;
-  tracks = {};
-  for (const track of Object.values(old)) {
+// 지정한 트랙만 정리. 인수가 없으면 모든 트랙을 정지.
+function stopTracks(activeRoles = roles) {
+  for (const role of activeRoles) {
+    const track = tracks[role];
+    if (!track) continue;
+
+    // 이벤트가 발생하기 전에 등록 해제하여 이전 트랙의 오류를 무시.
+    delete tracks[role];
     track.el.pause();
     track.el.removeAttribute("src");
     track.el.load();
@@ -178,40 +236,43 @@ function setStatus(message, retry = false) {
   ui.retryAudio.hidden = !retry;
 }
 function refreshAudioStatus() {
-  // if (!seated) return;
   const errors = roles.filter((r) => tracks[r]?.error);
   const blocked =
     roles.some((r) => tracks[r]?.blocked) || graph?.ctx.state === "suspended";
   const parts = [];
-  if (errors.length)
-  console.warn(`Audio file unavailable: ${errors.join(", ")}.`);
+  // 파일 누락은 화면에 표시하지 않고 개발자 콘솔에만 출력.
+  if (errors.length) {
+    console.warn(`Audio file unavailable: ${errors.join(", ")}.`);
+  }
   if (blocked) parts.push("Sound is paused. Tap resume sound.");
   setStatus(parts.join(" "), Boolean(blocked));
 }
 async function playTracks() {
   const token = generation;
-  const active = tracks;
-  // Called directly by a user gesture; resume and play are both invoked before awaiting.
+  const active = Object.entries(tracks);
+  // 사용자 제스처에서 resume과 play를 await 전에 호출.
   const resume = graph.ctx.resume().catch(() => {});
-  const playing = Object.values(active).map((track) => {
+  const playing = active.map(([role, track]) => {
     if (track.error) return Promise.resolve();
     track.blocked = false;
     return track.el.play().catch((err) => {
-      if (tracks !== active) return;
+      if (token !== generation || tracks[role] !== track) return;
       if (err.name === "NotAllowedError" || err.name === "AbortError")
         track.blocked = true;
       else track.error = true;
     });
   });
   await Promise.allSettled([resume, ...playing]);
-  if (token === generation && tracks === active) refreshAudioStatus();
+  if (token === generation && active.some(([role, track]) => tracks[role] === track)) {
+    refreshAudioStatus();
+  }
 }
 function startAudio() {
   try {
     createGraph();
 
     const activeRoles = seated
-      ? ["plaque", "conversation", "ambience"]
+      ? roles
       : ["ambience"];
 
     for (const role of activeRoles) {
@@ -222,57 +283,36 @@ function startAudio() {
 
     updateMix();
     void playTracks();
-
   } catch (err) {
     setStatus(err.message || "Unable to start audio.", true);
   }
 }
-function takeSeat() {
-  if (seated) return;
-  seated = true;
-  ui.mix.value = 50;
-  updateMix();
-  ui.experience.dataset.state = "seated";
-  ui.arrivalControls.hidden = true;
-  ui.seatedControls.hidden = false;
-  showImageStatus();
+
+function unlockAudio(e) {
+  if (!ui.siteInfo.hidden) return;
+  if (!current || seated || !firstInteraction) return;
+
+  if (e.target.closest?.("button, a, input")) return;
+
+  firstInteraction = false;
+
+  stopTracks();
   startAudio();
 }
-function leaveSeat() {
-  seated = false;
 
-  // 명패와 일상대화 소리만 정지
-  for (const role of ["plaque", "conversation"]) {
-    const track = tracks[role];
+// ============================================================================
+// 07. 마스터 볼륨 및 팝업
+// ============================================================================
 
-    if (track) {
-      track.el.pause();
-      track.source.disconnect();
-      track.gain.disconnect();
-      track.pan.disconnect();
-      delete tracks[role];
-    }
-  }
-
-  // 기존 화면 전환 기능 유지
-  ui.experience.dataset.state = "arrival";
-  ui.arrivalControls.hidden = false;
-  ui.seatedControls.hidden = true;
-  ui.mix.value = 50;
-  updateMix();
-  setStatus("");
-  showImageStatus();
-  ui.seatButton.focus({ preventScroll: true });
-}
 function updateMaster() {
   const v = Number(ui.master.value);
-    // 슬라이더 검은색 채우기
+  // 슬라이더 검은색 채우기
   ui.master.parentElement.style.setProperty("--volume", `${v}%`);
 
   ui.volumeValue.textContent = `${v}%`;
   ui.muteButton.textContent = v === 0 ? "unmute" : "mute";
 
-    // 볼륨에 따라 아이콘 변경
+  // 볼륨에 따라 아이콘 변경
   ui.volumeButton.querySelector(".sf-symbol").textContent =
     v === 0 ? "􀊣" : "􀊧";
 
@@ -284,61 +324,63 @@ function toggleVolume(force) {
   ui.volumePanel.hidden = !open;
   ui.volumeButton.setAttribute("aria-expanded", String(open));
 }
+
+// ============================================================================
+// 08. 벤치 정보 — 링크 / OpenBenches API / 패널 표시
+// ============================================================================
+
 const validText = (value) =>
   typeof value === "string" && value.trim() ? value.trim() : null;
-function safeLink(container, label, url) {
+// 패널 내부에서만 정보 항목을 찾음. 기존 dialog와 분리.
+const infoField = (id) => ui.benchInfoPanel.querySelector(`#${id}`);
+
+function setInfoText(id, text) {
+  const el = infoField(id);
+  if (el) el.textContent = text;
+}
+
+// 실제 출처 URL만 링크로 표시. 값이 없으면 안내 문구를 표시.
+function renderSource(id, url) {
+  const el = infoField(id);
+  if (!el) return;
+  const missing = "Source not entered";
+  el.textContent = missing;
+  if (el.tagName === "A") el.removeAttribute("href");
   try {
     const parsed = new URL(url);
-    if (!["http:", "https:"].includes(parsed.protocol)) return false;
-    const a = document.createElement("a");
-    a.href = parsed.href;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.textContent = label + " ↗";
-    container.append(a);
-    return true;
+    if (!["http:", "https:"].includes(parsed.protocol)) return;
+    const link = el.tagName === "A" ? el : document.createElement("a");
+    link.href = parsed.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = url;
+    if (link !== el) el.replaceChildren(link);
   } catch {
-    return false;
+    if (el.tagName === "A") el.removeAttribute("href");
   }
 }
-function renderInfo(bench, remote, status) {
+
+// 로컬 데이터 우선, 없는 항목은 OpenBenches API로 보완.
+function renderInfo(bench, remote, status = "") {
   const data = remote || {};
-  ui.infoTitle.textContent = `Memorial bench ${bench.id}`;
-  ui.infoStatus.textContent = status;
-  ui.address.textContent =
-    validText(bench.address) ||
-    data.address ||
-    "Address not available. See the source page.";
-  const lat = bench.latitude ?? data.latitude,
-    lon = bench.longitude ?? data.longitude;
-  ui.coordinates.textContent =
-    Number.isFinite(lat) && Number.isFinite(lon)
-      ? `${lat.toFixed(6)} / ${lon.toFixed(6)}`
-      : "Coordinates not available";
-  ui.inscription.textContent =
-    validText(bench.inscription) ||
-    data.inscription ||
-    "Inscription not available";
-  ui.benchSource.href = bench.benchSource;
-  ui.soundSources.replaceChildren();
-  const labels = {
-    plaque: "Plaque narration",
-    conversation: "Everyday conversation",
-    ambience: "Ambient sound",
-  };
-  for (const role of roles) {
-    if (!safeLink(ui.soundSources, labels[role], bench.soundSources[role])) {
-      const span = document.createElement("span");
-      span.style.display = "block";
-      span.textContent = `${labels[role]} — source not entered`;
-      ui.soundSources.append(span);
-    }
-  }
-  ui.imageCredits.textContent =
-    validText(bench.imageCredits) ||
-    data.credits ||
-    "Image creator and licence not verified. Check the source page before publication.";
+  const unavailable = "Not available";
+  setInfoText("benchInfoTitle", `Memorial bench ${bench.id}`);
+  setInfoText("infoStatus", status);
+  setInfoText("address", validText(bench.address) || data.address || unavailable);
+  const lat = bench.latitude ?? data.latitude;
+  const lon = bench.longitude ?? data.longitude;
+  setInfoText("coordinates", Number.isFinite(lat) && Number.isFinite(lon)
+    ? `${lat.toFixed(6)}, ${lon.toFixed(6)}` : unavailable);
+  setInfoText("inscription", validText(bench.inscription) || data.inscription || unavailable);
+
+  renderSource("benchSource", bench.benchSource);
+  renderSource("ambienceSource", bench.soundSources?.ambience);
+  renderSource("conversationSource", bench.soundSources?.conversation);
+  // 선택 항목: HTML에 추가하면 명패 음원 출처와 사진 크레딧도 표시.
+  renderSource("plaqueSource", bench.soundSources?.plaque);
+  setInfoText("imageCredits", validText(bench.imageCredits) || data.credits || unavailable);
 }
+
 async function getMetadata(id) {
   if (metadataCache.has(id)) return metadataCache.get(id);
   const ctrl = new AbortController();
@@ -380,31 +422,130 @@ async function getMetadata(id) {
   }
 }
 async function showInfo() {
-  const bench = current,
-    token = generation;
-  renderInfo(bench, null, "Looking up OpenBenches information…");
+  if (!current || ui.benchInfoPanel.hidden) return;
+  const bench = current;
+  const token = generation;
+  const isActive = () => token === generation && !ui.benchInfoPanel.hidden;
+  // 패널을 먼저 열고 로컬 정보를 바로 표시. API 응답을 기다리지 않음.
+  renderInfo(bench, metadataCache.get(bench.id), "");
   try {
     const data = await getMetadata(bench.id);
-    if (token === generation && ui.infoDialog.open)
-      renderInfo(
-        bench,
-        data,
-        data.address || bench.address
-          ? ""
-          : "OpenBenches does not provide an address in this response. Add the verified address in benches.js.",
-      );
-  } catch {
-    if (token === generation && ui.infoDialog.open)
-      renderInfo(
-        bench,
-        null,
-        "Online lookup unavailable. Open the source link or enter verified details in benches.js.",
-      );
+    if (isActive()) renderInfo(bench, data);
+  } catch (error) {
+    if (isActive()) {
+      console.warn("OpenBenches information unavailable:", bench.id, error);
+      renderInfo(bench, null);
+    }
   }
 }
+
+// 패널 열기 / 닫기. 재생 중인 오디오는 변경하지 않음.
+function toggleBenchInfo(open = ui.benchInfoPanel.hidden) {
+  if (open) toggleVolume(false);
+  ui.benchInfoPanel.hidden = !open;
+  ui.benchInfoButton.setAttribute("aria-expanded", String(open));
+  const label = ui.benchInfoButton.querySelector("[data-en][data-ko]");
+  if (label) {
+    label.dataset.en = open ? "Hide Bench" : "Show Bench";
+    label.dataset.ko = open ? "벤치 정보 닫기" : "벤치 정보 보기";
+    label.textContent = label.dataset[currentLanguage];
+  } else {
+    // 텍스트 span이 없는 경우에도 아이콘을 삭제하지 않고 문구 변경.
+    const textNode = Array.from(ui.benchInfoButton.childNodes).find(
+      (node) => node.nodeType === 3 && node.textContent.trim(),
+    );
+    const text = currentLanguage === "ko"
+      ? (open ? "벤치 정보 닫기" : "벤치 정보 보기")
+      : (open ? "Hide Bench" : "Show Bench");
+    if (textNode) textNode.textContent = text + " ";
+    else ui.benchInfoButton.prepend(document.createTextNode(text + " "));
+  }
+  if (open) void showInfo();
+}
+
+// ============================================================================
+// 웹사이트 전체 화면 정보뷰
+// ============================================================================
+
+function toggleSiteInfo(open = ui.siteInfo.hidden) {
+  // 볼륨 팝업 닫기
+  toggleVolume(false);
+
+  // 정보뷰 표시 여부
+  ui.siteInfo.hidden = !open;
+
+  // CSS에서 사용할 화면 상태
+  ui.experience.dataset.siteInfo = open ? "open" : "closed";
+
+  // 버튼 접근성 상태
+  ui.infoButton.setAttribute("aria-expanded", String(open));
+
+  // 정보뷰가 열려 있는 동안 뒤쪽 벤치 화면 조작 방지
+  for (const el of ui.experience.children) {
+    if (el === ui.siteInfo || el.matches(".topbar")) continue;
+    el.inert = open;
+  }
+
+  if (open) {
+    // 정보뷰를 열 때 항상 본문 처음부터 표시
+    ui.siteInfo.querySelector(".site-info-scroll").scrollTop = 0;
+  } else {
+    // 닫은 후 정보 버튼으로 포커스 복귀
+    ui.infoButton.focus({ preventScroll: true });
+  }
+
+  // 현재 언어에 맞춰 접근성 문구 및 텍스트 변경
+  updateLanguage();
+}
+
+// ============================================================================
+// 언어 설정 — 한국어 / 영어 전환
+// ============================================================================
+
+let currentLanguage = "en";
+
+function updateLanguage() {
+  // 문서 언어 설정
+  document.documentElement.lang = currentLanguage;
+
+  // 번역이 지정된 모든 텍스트 변경
+  document.querySelectorAll("[data-en][data-ko]").forEach((el) => {
+    el.textContent = el.dataset[currentLanguage];
+  });
+
+  // 한영 전환 버튼
+  const languageButton = ui.languageButton;
+
+  languageButton.textContent =
+    currentLanguage === "en" ? "EN" : "한";
+
+  languageButton.setAttribute(
+    "aria-label",
+    currentLanguage === "en"
+      ? "Switch to Korean"
+      : "영어로 전환"
+  );
+
+  // 웹사이트 정보 버튼의 접근성 문구
+  const siteInfoOpen = !ui.siteInfo.hidden;
+
+  ui.infoButton.setAttribute(
+    "aria-label",
+    currentLanguage === "en"
+      ? (siteInfoOpen ? "Close information" : "About this project")
+      : (siteInfoOpen ? "정보 닫기" : "프로젝트 소개")
+  );
+}
+
+// ============================================================================
+// 09. 이벤트 연결
+// ============================================================================
+
+// 벤치 이동 및 앉기 / 일어서기
 ui.randomButton.addEventListener("click", nextBench);
 ui.seatButton.addEventListener("click", takeSeat);
 ui.standButton.addEventListener("click", leaveSeat);
+// 믹스 및 마스터 볼륨
 ui.mix.addEventListener("input", updateMix);
 ui.master.addEventListener("input", updateMaster);
 ui.volumeButton.addEventListener("click", () => toggleVolume());
@@ -415,44 +556,55 @@ ui.muteButton.addEventListener("click", () => {
 ui.retryAudio.addEventListener("click", () => {
   startAudio();
 });
+
+// 벤치 정보 버튼 클릭 이벤트
+ui.benchInfoButton.addEventListener("click", () => toggleBenchInfo());
+
+// 웹사이트 전체 화면 정보뷰 열기 / 닫기
 ui.infoButton.addEventListener("click", () => {
-  toggleVolume(false);
-  ui.infoDialog.showModal();
-  void showInfo();
+  toggleSiteInfo();
 });
-ui.closeInfo.addEventListener("click", () => ui.infoDialog.close());
-ui.infoDialog.addEventListener("click", (e) => {
-  if (e.target === ui.infoDialog) {
-    const r = ui.infoDialog.getBoundingClientRect();
-    if (
-      e.clientX < r.left ||
-      e.clientX > r.right ||
-      e.clientY < r.top ||
-      e.clientY > r.bottom
-    )
-      ui.infoDialog.close();
-  }
-});
+
+// 볼륨 패널 바깥 클릭 / Escape
 document.addEventListener("pointerdown", (e) => {
   if (!e.target.closest(".volume-wrap")) toggleVolume(false);
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") toggleVolume(false);
+  if (e.key !== "Escape") return;
+
+  // 1. 볼륨 팝업이 열려 있으면 먼저 닫기
+  if (!ui.volumePanel.hidden) {
+    toggleVolume(false);
+    ui.volumeButton.focus({ preventScroll: true });
+    return;
+  }
+
+  // 2. 웹사이트 정보뷰 닫기
+  if (!ui.siteInfo.hidden) {
+    toggleSiteInfo(false);
+    return;
+  }
+
+  // 3. 벤치 정보 패널 닫기
+  if (!ui.benchInfoPanel.hidden) {
+    toggleBenchInfo(false);
+    ui.benchInfoButton.focus({ preventScroll: true });
+  }
 });
-let firstInteraction = true;
-
-function unlockAudio(e) {
-  if (!current || seated || !firstInteraction) return;
-
-  if (e.target.closest?.("button, a, input")) return;
-
-  firstInteraction = false;
-
-  stopTracks();
-  startAudio();
-}
 
 window.addEventListener("click", unlockAudio, true);
 
+// 한영 전환
+// 한영 전환 — 인터페이스 텍스트만 변경
+ui.languageButton.addEventListener("click", () => {
+  currentLanguage = currentLanguage === "en" ? "ko" : "en";
+  updateLanguage();
+});
+
+// ============================================================================
+// 10. 앱 시작 — 기본 볼륨 설정 후 첫 벤치 선택
+// ============================================================================
+
 updateMaster();
+updateLanguage();
 nextBench();
